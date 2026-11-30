@@ -2,10 +2,11 @@
 import { computed } from 'vue';
 
 import { colorOf, sourceLabel } from '../lib/colors';
-import { isHttpUrl, PREFIXES_WITHOUT_SCHEMA } from '../lib/extensions';
+import { conventionOfSchema, formatOfSchema } from '../lib/conventions';
+import { isHttpUrl, PREFIXES_WITHOUT_SCHEMA, repoUrl } from '../lib/extensions';
 import type { SchemaLayer } from '../lib/layers';
 import { inlineMarkdown } from '../lib/markdown';
-import type { FieldDoc, Requirement, SourceInfo } from '../lib/model';
+import { CORE, type FieldDoc, type Requirement, type SourceInfo } from '../lib/model';
 import { requirementText } from '../lib/requirement';
 import type { PrecedenceUse, SoftwareUse } from '../lib/software';
 import Checked from './Checked.vue';
@@ -48,6 +49,20 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; place: [place: FieldPlace] }>();
 
+const specLink = computed(() => {
+    if (props.source.startsWith('?')) return undefined;
+    if (props.source === CORE) {
+        const version = props.definer?.version ?? props.sources.find((s) => s.key === CORE)?.version;
+        return `https://github.com/radiantearth/stac-spec/tree/${version ? `v${version}` : 'master'}`;
+    }
+    const known = conventionOfSchema(props.source);
+    const format = formatOfSchema(props.source);
+    const url = known?.convention.versions.find((v) => v.version === known.version)?.specification
+        ?? known?.convention.specification
+        ?? format?.specification
+        ?? repoUrl(props.source);
+    return isHttpUrl(url) ? url : undefined;
+});
 const schemaLink = computed(() => {
     const url = props.doc?.definedAt.split('#')[0];
     return isHttpUrl(url) ? url : undefined;
@@ -78,6 +93,7 @@ const placeTitle = (place: FieldPlace) => [...place.locations.filter(Boolean), '
       <LayerBadge v-if="definer" :layer="definer.layer" :label="definer.kind" />
       <span class="dot" />{{ sourceLabel(source, sources) }}
       <span v-if="definer?.maturity" class="maturity" title="Maturity the convention states">{{ definer.maturity }}</span>
+      <a v-if="specLink" :href="specLink" target="_blank" rel="noopener" title="Open the specification in a new tab">specification ↗</a>
       <a v-if="schemaLink" :href="schemaLink" target="_blank" rel="noopener" title="Open the published JSON Schema in a new tab">schema ↗</a>
       <a v-if="vendoredLink" :href="vendoredLink" target="_blank" rel="noopener" title="Open the enriched copy with titles and descriptions on GitHub in a new tab">documented copy ↗</a>
       <Checked
