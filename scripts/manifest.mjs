@@ -121,15 +121,12 @@ export function isAuthored(url) {
 export const DEPENDENCY_HOSTS = ['geojson.org', 'proj.org', 'json-schema.org'];
 
 /**
- * Other schemas that are only dependencies: those of other conventions that a vendored convention `$ref`s from their
- * main branches (the coordinate set convention uses ref, geolocation and proj), whose released versions, where
- * vendored, are documented copies of their own. Vendored unmodified, as fetched from these URLs.
+ * Other schemas that are only dependencies: a version of another convention that a vendored convention `$ref`s
+ * (the coordinate set convention references geolocation v1.1.0), whose own documented copies are vendored at other
+ * versions. Vendored unmodified, as fetched from these URLs.
  */
 export const DEPENDENCY_URLS = [
-    'https://raw.githubusercontent.com/R-CF/zarr_convention_ref/main/schema.json',
-    'https://raw.githubusercontent.com/R-CF/zarr_convention_geolocation/main/schema.json',
     'https://raw.githubusercontent.com/R-CF/zarr_convention_geolocation/refs/tags/v1.1.0/schema.json',
-    'https://raw.githubusercontent.com/zarr-conventions/geo-proj/main/schema.json',
 ];
 
 /** `https://host/path` → `host/path`, the relative location under `schemas/` and `upstream/`. */

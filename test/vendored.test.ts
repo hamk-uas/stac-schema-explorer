@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { draftWritable, isDependency, localPath } from '../scripts/manifest.mjs';
 import { annotations, canonicalize, documentation, documentationSites, draftTarget, inCondition, valueList, walkSchemas } from '../scripts/schema-tools.mjs';
 import { vendoredUrls } from '../scripts/vendored.mjs';
+import { isVendored, vendoredUrls as bundledVendoredUrls } from '../src/lib/vendored';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (dir: string, url: string) => JSON.parse(readFileSync(join(root, dir, localPath(url)), 'utf8'));
@@ -24,6 +25,12 @@ const resolve = (url: string) => {
 describe('vendored schemas', () => {
     it('vendor exactly the upstream schemas', () => {
         expect(vendoredUrls('schemas')).toEqual(urls);
+    });
+
+    it('exposes every vendored schema through src/lib/vendored (Vite import.meta.glob)', () => {
+        const bundled = new Set(bundledVendoredUrls());
+        for (const url of urls) expect(bundled.has(url), url).toBe(true);
+        expect(isVendored('https://schemas.stacspec.org/v1.1.0/item-spec/json-schema/data-values.json')).toBe(true);
     });
 
     it.each(urls)('%s validates exactly like upstream', (url) => {
@@ -88,7 +95,7 @@ describe('drafting documentation', () => {
         expect(draftWritable(GEOLOCATION, PROJ)).toBe(false);
         expect(draftWritable(GEOLOCATION, `${R_CF}zarr_convention_ref/refs/tags/v2.0.0/schema.json`)).toBe(false);
         expect(draftWritable(PROJ, 'https://proj.org/schemas/v0.7/projjson.schema.json')).toBe(false);
-        expect(draftWritable(`${R_CF}zarr_conventions_cs/c131620d06b067cefec0963a805e941e31ec55df/schema.json`, `${R_CF}zarr_convention_ref/main/schema.json`)).toBe(false);
+        expect(draftWritable(`${R_CF}zarr_conventions_cs/c131620d06b067cefec0963a805e941e31ec55df/schema.json`, `${R_CF}zarr_convention_geolocation/refs/tags/v1.1.0/schema.json`)).toBe(false);
     });
 
     it('documents a property referencing a document it may not change next to its own $ref', () => {
