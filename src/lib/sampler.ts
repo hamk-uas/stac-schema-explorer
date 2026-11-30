@@ -60,6 +60,7 @@ export const FIELD_HINTS: Record<string, Json[]> = {
     'file:checksum': ['1220e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'],
     'zarr:zarr_format': [3],
     'zarr:node_type': ['group'],
+    Conventions: ['CF-1.13'],
     'sci:doi': ['10.1000/xyz123'],
     'classification:classes': [[{ value: 1, name: 'water', description: 'Open water' }]],
     'stac:item': [baseDocument('Feature', '1.1.0')],
