@@ -307,6 +307,8 @@ export function groupFields(fields: FieldView[], sources: SourceInfo[]): FieldGr
         if (source === CORE) label = 'core';
         else if (source.startsWith('?')) label = source === '?' ? list.map((f) => f.name).join(', ') : `${source.slice(1)}:*`;
         else if (info && info.prefixes.length > 0) label = prefixedLabel(list, info);
+        else if (info && list.length > 2) label = `${info.title} (${list.length})`;
+        else if (info && list.length === 2) label = `${info.title}: ${list.map((f) => f.name).join(', ')}`;
         else label = list.length > 2 ? `${list[0].name}, … (${list.length})` : list.map((f) => f.name).join(', ');
         return { source, label, fields: list, complete };
     });

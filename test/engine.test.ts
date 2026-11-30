@@ -359,6 +359,13 @@ describe('views', () => {
         expect(asset.find((f) => f.name === 'themes')).toMatchObject({ state: 'unexpected', source: THEMES });
         const groups = groupFields(props, result.sources);
         expect(groups.find((g) => g.source === CF)?.label).toBe('cf:*, description, unit');
+
+        // Unprefixed schemas (such as CF/ACDD/UNC conventions) name their schema when grouping multiple fields.
+        const unprefixed = groupFields(
+            ['actual_range', 'units', 'standard_name'].map((name) => ({ name, source: 'https://example.org/cf', state: 'possible' as const, kind: 'validated' as const })),
+            [{ key: 'https://example.org/cf', url: 'https://example.org/cf', title: 'CF', prefixes: [], fields: ['actual_range', 'units', 'standard_name'], unsampled: [], docs: {} }],
+        );
+        expect(unprefixed[0].label).toBe('CF (3)');
     });
 
     it('does not flag unprefixed sub-properties inside field values as unexpected core fields', async () => {
