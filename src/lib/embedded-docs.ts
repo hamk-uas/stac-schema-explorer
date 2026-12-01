@@ -190,6 +190,18 @@ function zarrStore(href: string): string {
     return path.replace(ZARR_DOCUMENT, '').replace(/\/+$/, '') + query;
 }
 
+/** The own metadata URL of a Zarr child node (e.g. `<store>/<path>/zarr.json`), or `read` for the root / non-Zarr. */
+export function zarrNodeHref(read: string | undefined, format: string, path: string, nodeType: string): string | undefined {
+    if (!read || !path) return read;
+    const base = zarrStore(read);
+    const [prefix, query = ''] = base.split(/(?=[?#])/);
+    const cleanPath = path.replace(/^\/+|\/+$/g, '');
+    if (!cleanPath) return read;
+    if (format === 'zarr-v3') return `${prefix}/${cleanPath}/zarr.json${query}`;
+    if (format === 'zarr-v2') return `${prefix}/${cleanPath}/${nodeType === 'array' ? '.zarray' : '.zgroup'}${query}`;
+    return read;
+}
+
 /**
  * The data files of a STAC document's readable assets: assets naming the same Zarr store (a `data` store and its
  * `metadata` zarr.json) are one file, read from the store.

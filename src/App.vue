@@ -16,7 +16,7 @@ import { isProbeableLocation } from './lib/base-docs';
 import { colorOf, sourceLabel } from './lib/colors';
 import { DATA_FORMATS, embeddedCounterparts, embeddedSchemaLabel, stacCounterparts } from './lib/conventions';
 import { TYPE_LABEL, type DocEntry } from './lib/docs';
-import { dataFiles, nodeConventions, READER_LABEL, readerKind, realNodeView, templateEntries, zarrDocument, zarrMetadataUrls, type DataView, type NodeEntry, type ReaderKind } from './lib/embedded-docs';
+import { dataFiles, nodeConventions, READER_LABEL, readerKind, realNodeView, templateEntries, zarrDocument, zarrMetadataUrls, zarrNodeHref, type DataView, type NodeEntry, type ReaderKind } from './lib/embedded-docs';
 import type { EmbeddedProbeResult, EmbeddedSourceInfo } from './lib/embedded-probe';
 import { Engine } from './lib/engine';
 import { describeUrl, extensionWithoutVersion, isHttpUrl, normalizeSchemaUrl } from './lib/extensions';
@@ -190,7 +190,7 @@ async function buildNodes(view: DataView) {
         const nodeSources = probed.sources.filter((s) => s.kind === 'format'
             ? s.key === format.schema
             : conventions.includes(s.key) || state.conventions.includes(s.key) || edited.includes(s.key));
-        return markRaw({ key: keyOf(path), format: format.id, formatTitle: format.title, nodeType, title: path, href: source.read, doc: markRaw(node),
+        return markRaw({ key: keyOf(path), format: format.id, formatTitle: format.title, nodeType, title: path, href: zarrNodeHref(source.read, format.id, path, nodeType), doc: markRaw(node),
             view: realNodeView(node, template, nodeSources, format.schema, showsCore(format.id), fieldEdits(own)), sources: nodeSources, conventions, rewrites: own.length });
     });
     view.status = 'ready';
