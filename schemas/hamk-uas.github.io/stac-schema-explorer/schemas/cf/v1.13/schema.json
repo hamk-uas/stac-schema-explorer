@@ -1149,5 +1149,518 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "node_type"
+        ],
+        "properties": {
+          "node_type": {
+            "const": "group"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "actual_range"
+                  ]
+                },
+                {
+                  "required": [
+                    "add_offset"
+                  ]
+                },
+                {
+                  "required": [
+                    "aggregated_data"
+                  ]
+                },
+                {
+                  "required": [
+                    "aggregated_dimensions"
+                  ]
+                },
+                {
+                  "required": [
+                    "algorithm"
+                  ]
+                },
+                {
+                  "required": [
+                    "ancillary_variables"
+                  ]
+                },
+                {
+                  "required": [
+                    "axis"
+                  ]
+                },
+                {
+                  "required": [
+                    "bounds"
+                  ]
+                },
+                {
+                  "required": [
+                    "calendar"
+                  ]
+                },
+                {
+                  "required": [
+                    "cell_measures"
+                  ]
+                },
+                {
+                  "required": [
+                    "cell_methods"
+                  ]
+                },
+                {
+                  "required": [
+                    "cf_role"
+                  ]
+                },
+                {
+                  "required": [
+                    "climatology"
+                  ]
+                },
+                {
+                  "required": [
+                    "compress"
+                  ]
+                },
+                {
+                  "required": [
+                    "computed_standard_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "coordinate_interpolation"
+                  ]
+                },
+                {
+                  "required": [
+                    "coordinates"
+                  ]
+                },
+                {
+                  "required": [
+                    "dimensions"
+                  ]
+                },
+                {
+                  "required": [
+                    "_FillValue"
+                  ]
+                },
+                {
+                  "required": [
+                    "flag_masks"
+                  ]
+                },
+                {
+                  "required": [
+                    "flag_meanings"
+                  ]
+                },
+                {
+                  "required": [
+                    "flag_values"
+                  ]
+                },
+                {
+                  "required": [
+                    "formula_terms"
+                  ]
+                },
+                {
+                  "required": [
+                    "geometry"
+                  ]
+                },
+                {
+                  "required": [
+                    "geometry_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "grid_mapping"
+                  ]
+                },
+                {
+                  "required": [
+                    "implementation"
+                  ]
+                },
+                {
+                  "required": [
+                    "instance_dimension"
+                  ]
+                },
+                {
+                  "required": [
+                    "interior_ring"
+                  ]
+                },
+                {
+                  "required": [
+                    "leap_month"
+                  ]
+                },
+                {
+                  "required": [
+                    "leap_year"
+                  ]
+                },
+                {
+                  "required": [
+                    "location"
+                  ]
+                },
+                {
+                  "required": [
+                    "location_index_set"
+                  ]
+                },
+                {
+                  "required": [
+                    "long_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "mesh"
+                  ]
+                },
+                {
+                  "required": [
+                    "missing_value"
+                  ]
+                },
+                {
+                  "required": [
+                    "month_lengths"
+                  ]
+                },
+                {
+                  "required": [
+                    "node_coordinates"
+                  ]
+                },
+                {
+                  "required": [
+                    "node_count"
+                  ]
+                },
+                {
+                  "required": [
+                    "nodes"
+                  ]
+                },
+                {
+                  "required": [
+                    "part_node_count"
+                  ]
+                },
+                {
+                  "required": [
+                    "positive"
+                  ]
+                },
+                {
+                  "required": [
+                    "quantization"
+                  ]
+                },
+                {
+                  "required": [
+                    "quantization_nsb"
+                  ]
+                },
+                {
+                  "required": [
+                    "quantization_nsd"
+                  ]
+                },
+                {
+                  "required": [
+                    "sample_dimension"
+                  ]
+                },
+                {
+                  "required": [
+                    "scale_factor"
+                  ]
+                },
+                {
+                  "required": [
+                    "select"
+                  ]
+                },
+                {
+                  "required": [
+                    "standard_error_multiplier"
+                  ]
+                },
+                {
+                  "required": [
+                    "standard_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "units"
+                  ]
+                },
+                {
+                  "required": [
+                    "units_metadata"
+                  ]
+                },
+                {
+                  "required": [
+                    "valid_max"
+                  ]
+                },
+                {
+                  "required": [
+                    "valid_min"
+                  ]
+                },
+                {
+                  "required": [
+                    "valid_range"
+                  ]
+                },
+                {
+                  "required": [
+                    "azimuth_of_central_line"
+                  ]
+                },
+                {
+                  "required": [
+                    "crs_wkt"
+                  ]
+                },
+                {
+                  "required": [
+                    "earth_radius"
+                  ]
+                },
+                {
+                  "required": [
+                    "false_easting"
+                  ]
+                },
+                {
+                  "required": [
+                    "false_northing"
+                  ]
+                },
+                {
+                  "required": [
+                    "fixed_angle_axis"
+                  ]
+                },
+                {
+                  "required": [
+                    "geographic_crs_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "geoid_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "geopotential_datum_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "grid_mapping_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "grid_north_pole_latitude"
+                  ]
+                },
+                {
+                  "required": [
+                    "grid_north_pole_longitude"
+                  ]
+                },
+                {
+                  "required": [
+                    "horizontal_datum_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "indexing_scheme"
+                  ]
+                },
+                {
+                  "required": [
+                    "inverse_flattening"
+                  ]
+                },
+                {
+                  "required": [
+                    "latitude_of_projection_origin"
+                  ]
+                },
+                {
+                  "required": [
+                    "refinement_level"
+                  ]
+                },
+                {
+                  "required": [
+                    "longitude_of_central_meridian"
+                  ]
+                },
+                {
+                  "required": [
+                    "longitude_of_prime_meridian"
+                  ]
+                },
+                {
+                  "required": [
+                    "longitude_of_projection_origin"
+                  ]
+                },
+                {
+                  "required": [
+                    "north_pole_grid_longitude"
+                  ]
+                },
+                {
+                  "required": [
+                    "perspective_point_height"
+                  ]
+                },
+                {
+                  "required": [
+                    "prime_meridian_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "projected_crs_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "reference_ellipsoid_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "scale_factor_at_central_meridian"
+                  ]
+                },
+                {
+                  "required": [
+                    "scale_factor_at_projection_origin"
+                  ]
+                },
+                {
+                  "required": [
+                    "semi_major_axis"
+                  ]
+                },
+                {
+                  "required": [
+                    "semi_minor_axis"
+                  ]
+                },
+                {
+                  "required": [
+                    "standard_parallel"
+                  ]
+                },
+                {
+                  "required": [
+                    "straight_vertical_longitude_from_pole"
+                  ]
+                },
+                {
+                  "required": [
+                    "sweep_angle_axis"
+                  ]
+                },
+                {
+                  "required": [
+                    "towgs84"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "node_type"
+        ],
+        "properties": {
+          "node_type": {
+            "not": {
+              "const": "group"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "Conventions"
+                  ]
+                },
+                {
+                  "required": [
+                    "external_variables"
+                  ]
+                },
+                {
+                  "required": [
+                    "featureType"
+                  ]
+                },
+                {
+                  "required": [
+                    "history"
+                  ]
+                },
+                {
+                  "required": [
+                    "title"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
 }

@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import { colorOf, sourceLabel } from '../lib/colors';
 import { conventionOfSchema, formatOfSchema } from '../lib/conventions';
 import { isHttpUrl, PREFIXES_WITHOUT_SCHEMA, repoUrl } from '../lib/extensions';
-import type { SchemaLayer } from '../lib/layers';
+import { schemaOrigin, type SchemaLayer } from '../lib/layers';
 import { inlineMarkdown } from '../lib/markdown';
 import { CORE, type FieldDoc, type Requirement, type SourceInfo } from '../lib/model';
 import { requirementText } from '../lib/requirement';
@@ -49,6 +49,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; place: [place: FieldPlace] }>();
 
+const origin = computed(() => schemaOrigin(props.source, props.vendored));
 const specLink = computed(() => {
     if (props.source.startsWith('?')) return undefined;
     if (props.source === CORE) {
@@ -92,6 +93,7 @@ const placeTitle = (place: FieldPlace) => [...place.locations.filter(Boolean), '
       <span class="role">defined by</span>
       <LayerBadge v-if="definer" :layer="definer.layer" :label="definer.kind" />
       <span class="dot" />{{ sourceLabel(source, sources) }}
+      <span v-if="origin" class="origin-badge" :class="origin.kind" :title="origin.summary">{{ origin.badge }}</span>
       <span v-if="definer?.maturity" class="maturity" title="Maturity the convention states">{{ definer.maturity }}</span>
       <a v-if="specLink" :href="specLink" target="_blank" rel="noopener" title="Open the specification in a new tab">specification ↗</a>
       <a v-if="schemaLink" :href="schemaLink" target="_blank" rel="noopener" title="Open the published JSON Schema in a new tab">schema ↗</a>
@@ -250,12 +252,21 @@ header {
   letter-spacing: 0.04em;
   color: var(--slate-400);
 }
-.maturity {
+.maturity,
+.origin-badge {
   font: 600 10px var(--sans);
-  color: var(--amber-800);
-  background: var(--amber-100);
   border-radius: 4px;
   padding: 0 5px;
+}
+.maturity,
+.origin-badge.authored,
+.origin-badge.remote {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+.origin-badge.enriched {
+  color: var(--teal-700);
+  background: var(--teal-100);
 }
 .member {
   color: var(--slate-500);

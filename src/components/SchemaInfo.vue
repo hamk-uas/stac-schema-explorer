@@ -5,7 +5,7 @@ import { colorOf, sourceLabel } from '../lib/colors';
 import { CONVENTION_KINDS, conventionOfSchema, DATA_FORMATS, formatOfSchema } from '../lib/conventions';
 import type { EmbeddedSourceInfo } from '../lib/embedded-probe';
 import { isHttpUrl, PREFIXES_WITHOUT_SCHEMA, repoUrl } from '../lib/extensions';
-import { schemaLayer } from '../lib/layers';
+import { schemaLayer, schemaOrigin } from '../lib/layers';
 import { inlineMarkdown } from '../lib/markdown';
 import { CORE, type SourceInfo } from '../lib/model';
 import { softwareFor } from '../lib/software';
@@ -32,6 +32,7 @@ const emit = defineEmits<{ close: []; field: [name: string]; place: [place: Fiel
 const format = computed(() => formatOfSchema(props.source));
 const known = computed(() => conventionOfSchema(props.source));
 const embedded = computed(() => !!format.value || !!known.value || (!!props.info && 'kind' in props.info));
+const origin = computed(() => schemaOrigin(props.source, isVendored(props.source)));
 const unknown = computed(() => props.source.startsWith('?'));
 /** A prefix that another specification defines without a STAC extension schema (openEO's `openeo:`). */
 const withoutSchema = computed(() => (unknown.value ? PREFIXES_WITHOUT_SCHEMA[props.source.slice(1)] : undefined));
@@ -101,6 +102,7 @@ const placeTitle = (place: FieldPlace) => [...place.locations.filter(Boolean), '
       <span class="title">{{ sourceLabel(source, info ? [info, ...sources] : sources) }}</span>
       <LayerBadge v-if="layer" :layer="layer.layer" :label="kind" />
       <span v-else class="kind">{{ kind }}</span>
+      <span v-if="origin" class="origin-badge" :class="origin.kind" :title="origin.summary">{{ origin.badge }}</span>
       <span v-if="layer && 'maturity' in layer && layer.maturity" class="maturity" title="Maturity the convention states">{{ layer.maturity }}</span>
       <button type="button" class="close" title="Click to close schema information" aria-label="Close schema information" @click="emit('close')">×</button>
     </header>
@@ -212,12 +214,21 @@ header {
   border-radius: 4px;
   padding: 1px 5px;
 }
-.maturity {
+.maturity,
+.origin-badge {
   font: 600 10px var(--sans);
-  color: var(--amber-800);
-  background: var(--amber-100);
   border-radius: 4px;
   padding: 1px 5px;
+}
+.maturity,
+.origin-badge.authored,
+.origin-badge.remote {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+.origin-badge.enriched {
+  color: var(--teal-700);
+  background: var(--teal-100);
 }
 .currency {
   margin: 2px 0 6px;

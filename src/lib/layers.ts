@@ -56,6 +56,45 @@ export function schemaLayer(source: string, version?: string): SchemaLayer | und
     return { layer: 'convention', kind: 'STAC extension', version: version ?? describeUrl(source).version };
 }
 
+/** Where a schema's JSON Schema itself comes from, so users can tell official schemas apart from authored or remote ones. */
+export type SchemaOriginKind = 'enriched' | 'authored' | 'remote';
+
+export interface SchemaOrigin {
+    kind: SchemaOriginKind;
+    badge: string;
+    summary: string;
+}
+
+export const SCHEMA_ORIGINS: Record<SchemaOriginKind, { badge: string; title: string; about: string }> = {
+    enriched: {
+        badge: 'official schema',
+        title: 'Official (enriched copy)',
+        about: 'Published official JSON Schema, vendored with added titles and descriptions from its README without changing validation (STAC core, quick-select STAC extensions, Zarr conventions).',
+    },
+    authored: {
+        badge: 'unofficial schema',
+        title: 'Unofficial (authored here)',
+        about: 'No official JSON Schema exists; authored by this app from the specification or format docs (Zarr v3/v2, netCDF, TIFF, CF, ACDD, UNC, GeoTIFF, GDAL, xarray, EOPF).',
+    },
+    remote: {
+        badge: 'external URL',
+        title: 'External URL (fetched live)',
+        about: 'Loaded directly from a custom, draft, or unvendored schema URL supplied by the user or a document; used as published.',
+    },
+};
+
+export function schemaOrigin(source: string, vendored: boolean): SchemaOrigin | undefined {
+    if (source.startsWith('?')) return undefined;
+    const format = formatOfSchema(source);
+    const known = conventionOfSchema(source);
+    if (format || known?.convention.authored) {
+        return { kind: 'authored', badge: SCHEMA_ORIGINS.authored.badge, summary: SCHEMA_ORIGINS.authored.about };
+    }
+    if (source === CORE || vendored) {
+        return { kind: 'enriched', badge: SCHEMA_ORIGINS.enriched.badge, summary: SCHEMA_ORIGINS.enriched.about };
+    }
+    return { kind: 'remote', badge: SCHEMA_ORIGINS.remote.badge, summary: SCHEMA_ORIGINS.remote.about };
+}
 /** Whole months from an ISO date to `now`. */
 export function monthsSince(date: string, now: Date = new Date()): number {
     const then = new Date(`${date}T00:00:00Z`);

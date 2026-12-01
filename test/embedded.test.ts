@@ -46,6 +46,12 @@ describe('embedded placement probing', () => {
         expect(at('zarr-v3:array', `${B}zarr/v3/schema.json`, 'shape')).toMatchObject({ location: '' });
         expect(at('zarr-v3:group', `${B}zarr/v3/schema.json`, 'shape')).toBeUndefined();
         expect(at('netcdf:variable', `${B}cf/v1.13/schema.json`, 'standard_name')).toMatchObject({ location: '/attributes', kind: 'validated' });
+        expect(at('netcdf:group', `${B}cf/v1.13/schema.json`, 'valid_max')).toBeUndefined();
+        expect(at('zarr-v3:group', `${B}cf/v1.13/schema.json`, 'valid_max')).toBeUndefined();
+        expect(at('zarr-v3:group', `${B}cf/v1.13/schema.json`, 'Conventions')).toMatchObject({ location: '/attributes', kind: 'validated' });
+        expect(at('zarr-v3:array', `${B}cf/v1.13/schema.json`, 'Conventions')).toBeUndefined();
+        expect(at('zarr-v3:group', `${B}cf/v1.13/schema.json`, 'comment')).toMatchObject({ location: '/attributes', kind: 'validated' });
+        expect(at('zarr-v3:array', `${B}cf/v1.13/schema.json`, 'comment')).toMatchObject({ location: '/attributes', kind: 'validated' });
         expect(at('netcdf:group', `${B}netcdf/v0.1.0/schema.json`, 'format')).toBeDefined();
         expect(at('netcdf:variable', `${B}netcdf/v0.1.0/schema.json`, 'format')).toBeUndefined();
         for (const node of result.nodes) expect(node.errors, node.key).toEqual([]);

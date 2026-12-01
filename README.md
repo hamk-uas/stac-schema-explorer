@@ -157,7 +157,17 @@ demand. Probing and validation run off the main thread in [src/engine.worker.ts]
 - **Embedded data limits:** Zarr stores without consolidated metadata show only the opened node; long TIFF tag arrays
   are summarized by length, and at most 64 TIFF images (IFDs) are read.
 
-## Vendored and authored schemas
+## Where the schemas come from
+
+Every schema in the app falls into one of four categories, badged in the details panel so you can tell official
+standards apart from schemas authored by this project or fetched from external URLs:
+
+| Category | UI badge | What it covers | How it is constructed | Validation equivalence |
+| --- | --- | --- | --- | --- |
+| **Official (enriched copy)** | `official schema` | STAC core (`1.0.0`, `1.1.0`), all quick-select STAC extensions, and published Zarr conventions (`proj`, `spatial`, `multiscales`, `stac`, `nz`, `cs`, `ref`, `geolocation`, `license`, `uom`) | Pristine originals in [upstream/](upstream); reviewed copies in [schemas/](schemas) add `title`, `description`, and titled `oneOf` constant lists from upstream READMEs (Apache-2.0) and [stac-utils/stac-fields](https://github.com/stac-utils/stac-fields). | Automated tests prove identical validation to upstream. |
+| **Unmodified dependencies** | *(referenced internally)* | GeoJSON, PROJJSON, and transitive convention versions (e.g. `geolocation` `v1.1.0` referenced by `cs`) | Vendored verbatim in [upstream/](upstream) and [schemas/](schemas) so `$ref` resolution works offline. | Byte-for-byte validation match with upstream. |
+| **Unofficial (authored here)** | `unofficial schema` | Formats and conventions that publish no official JSON Schema: Zarr v3/v2, netCDF, TIFF, CF (`1.13`), ACDD (`1.3`), UNC (`draft-v0.2`, `v0.1`), GeoTIFF (`1.1`), GDAL, xarray, EOPF | Hand-authored under [schemas/hamk-uas.github.io/stac-schema-explorer/schemas/](schemas/hamk-uas.github.io/stac-schema-explorer/schemas) from the respective specifications (CF 1.13 Appendices A & F CC0-1.0; others summarised in our own words with links). | Best-effort model of the specification; clearly labelled unofficial. |
+| **External URL (fetched live)** | `external URL` | Any custom, draft/PR, or unvendored schema URL added via the sidebar, `?ext=`/`?conv=`, or a document's `stac_extensions` | Fetched directly in the browser from its `https://` URL at runtime and used as published (no enrichment). | Exact schema as published at that URL. |
 
 ### Enriched STAC & Zarr convention schemas
 

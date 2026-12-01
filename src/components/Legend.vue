@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LAYERS, STALE_MONTHS } from '../lib/layers';
+import { LAYERS, SCHEMA_ORIGINS, STALE_MONTHS } from '../lib/layers';
 </script>
 
 <template>
@@ -14,6 +14,13 @@ import { LAYERS, STALE_MONTHS } from '../lib/layers';
     <li><span class="chip unexpected">foo:bar</span> populated, but no selected or declared schema places it there (declared: in <code>stac_extensions</code>, <code>zarr_conventions</code> or <code>Conventions</code>)</li>
     <li><span class="chip added">cube:dimensions ×</span> <span class="chip possible removed">sci:doi +</span> added or removed by a rewrite (explored URLs: + adds, − removes, × undoes)</li>
     <li><span class="chip">node_type*</span> <span class="chip">shape(*)</span> required where it is placed: <strong>*</strong> always, <strong>(*)</strong> when a condition holds (for example on Zarr arrays, not groups); the field's tooltip and information say which. Fields without a mark are optional.</li>
+  </ul>
+  <h3 class="layers-title">Schema sources</h3>
+  <p class="note">Schemas shown here come from three kinds of sources (badged in the details panel):</p>
+  <ul class="legend">
+    <li v-for="(origin, key) in SCHEMA_ORIGINS" :key="key">
+      <span class="origin-badge" :class="key">{{ origin.badge }}</span> {{ origin.about }}
+    </li>
   </ul>
   <h3 class="layers-title">Layers</h3>
   <p class="note">Field and schema information say in which layer something is defined, contained, read or written:</p>
@@ -117,5 +124,21 @@ import { LAYERS, STALE_MONTHS } from '../lib/layers';
 .layer-symbol {
   display: inline-block;
   width: 1.3em;
+}
+.origin-badge {
+  display: inline-block;
+  font: 600 10px var(--sans);
+  border-radius: 4px;
+  padding: 0 5px;
+  margin-right: 4px;
+}
+.origin-badge.enriched {
+  color: var(--teal-700);
+  background: var(--teal-100);
+}
+.origin-badge.authored,
+.origin-badge.remote {
+  color: var(--warn);
+  background: var(--warn-bg);
 }
 </style>

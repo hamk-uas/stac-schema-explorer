@@ -482,6 +482,120 @@
           ]
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "node_type"
+        ],
+        "properties": {
+          "node_type": {
+            "const": "group"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "_FillValue"
+                  ]
+                },
+                {
+                  "required": [
+                    "_Unsigned"
+                  ]
+                },
+                {
+                  "required": [
+                    "units"
+                  ]
+                },
+                {
+                  "required": [
+                    "long_name"
+                  ]
+                },
+                {
+                  "required": [
+                    "valid_min"
+                  ]
+                },
+                {
+                  "required": [
+                    "valid_max"
+                  ]
+                },
+                {
+                  "required": [
+                    "valid_range"
+                  ]
+                },
+                {
+                  "required": [
+                    "scale_factor"
+                  ]
+                },
+                {
+                  "required": [
+                    "add_offset"
+                  ]
+                },
+                {
+                  "required": [
+                    "missing_value"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "node_type"
+        ],
+        "properties": {
+          "node_type": {
+            "const": "variable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "_NCProperties"
+                  ]
+                },
+                {
+                  "required": [
+                    "title"
+                  ]
+                },
+                {
+                  "required": [
+                    "history"
+                  ]
+                },
+                {
+                  "required": [
+                    "Conventions"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
     }
   ]
 }
