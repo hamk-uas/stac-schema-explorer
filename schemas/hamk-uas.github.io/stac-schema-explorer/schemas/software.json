@@ -403,8 +403,8 @@
       "url": "https://xarray.dev",
       "pypi": "xarray",
       "checked": {
-        "date": "2026-10-30",
-        "release": "2026.9.0",
+        "date": "2026-12-04",
+        "release": "2026.12.0",
         "source": "https://docs.xarray.dev/en/stable/"
       },
       "description": "N-dimensional labelled arrays for Python, reading and writing netCDF (through netCDF4, h5netcdf or scipy) and Zarr (through zarr-python), and decoding CF conventions.",
@@ -598,8 +598,8 @@
       "url": "https://corteva.github.io/rioxarray",
       "pypi": "rioxarray",
       "checked": {
-        "date": "2026-10-30",
-        "release": "0.24.0",
+        "date": "2026-12-04",
+        "release": "0.25.2",
         "source": "https://github.com/corteva/rioxarray/blob/master/docs/history.rst"
       },
       "description": "Geospatial extension of xarray: opens rasters with rasterio (GDAL) and reads and writes the georeferencing of xarray datasets itself, from CF, GDAL and Zarr convention attributes.",
@@ -651,11 +651,21 @@
           "fields": [
             [
               "attributes",
-              "proj:code"
-            ],
+              "proj:wkt2"
+            ]
+          ],
+          "read": "interpret",
+          "write": "write",
+          "since": "0.22 (reading), 0.23 (writing)",
+          "note": "Writes WKT2:2019 (since 0.25.0); propagate_to_variables copies to spatial data variables.",
+          "source": "https://github.com/corteva/rioxarray/blob/master/rioxarray/_convention/zarr.py"
+        },
+        {
+          "convention": "proj",
+          "fields": [
             [
               "attributes",
-              "proj:wkt2"
+              "proj:code"
             ],
             [
               "attributes",
@@ -663,9 +673,8 @@
             ]
           ],
           "read": "interpret",
-          "write": "write",
-          "since": "0.22 (reading), 0.23 (writing)",
-          "source": "https://github.com/corteva/rioxarray/blob/master/docs/history.rst"
+          "since": "0.22",
+          "source": "https://github.com/corteva/rioxarray/blob/master/rioxarray/_convention/zarr.py"
         },
         {
           "convention": "spatial",
@@ -673,11 +682,36 @@
             [
               "attributes",
               "spatial:transform"
+            ],
+            [
+              "attributes",
+              "spatial:dimensions"
             ]
           ],
           "read": "interpret",
           "write": "write",
           "since": "0.22 (reading), 0.23 (writing)",
+          "source": "https://github.com/corteva/rioxarray/blob/master/rioxarray/_convention/zarr.py"
+        },
+        {
+          "convention": "spatial",
+          "fields": [
+            [
+              "attributes",
+              "spatial:shape"
+            ],
+            [
+              "attributes",
+              "spatial:bbox"
+            ],
+            [
+              "attributes",
+              "spatial:registration"
+            ]
+          ],
+          "write": "write",
+          "since": "0.23",
+          "note": "Written alongside spatial:transform by write_transform.",
           "source": "https://github.com/corteva/rioxarray/blob/master/rioxarray/_convention/zarr.py"
         }
       ],
@@ -1383,8 +1417,8 @@
       "url": "https://cogeotiff.github.io/rio-tiler/",
       "pypi": "rio-tiler",
       "checked": {
-        "date": "2026-10-30",
-        "release": "9.4.12",
+        "date": "2026-12-04",
+        "release": "9.4.16",
         "source": "https://github.com/cogeotiff/rio-tiler/tree/main/rio_tiler"
       },
       "description": "Reads map tiles and previews from rasters with rasterio; its STAC reader (used by TiTiler) combines the assets of an Item.",
