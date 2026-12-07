@@ -45,7 +45,7 @@ export const KNOWN_EXTENSIONS: readonly KnownExtension[] = [
     se('ceos-ard', 'CEOS-ARD', ['0.2.0']),
     se('sar', 'SAR', ['1.3.2']),
     se('authentication', 'Authentication', ['1.2.0']),
-    se('alternate-assets', 'Alternate Assets', ['1.2.0']),
+    se('alternate-assets', 'Alternate Assets', ['1.2.0', '1.1.0']),
     {
         name: 'eopf',
         title: 'EOPF',

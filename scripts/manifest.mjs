@@ -59,6 +59,7 @@ export const VENDORED = [
     EXT('sar', '1.3.2'),
     EXT('authentication', '1.2.0'),
     EXT('alternate-assets', '1.2.0'),
+    EXT('alternate-assets', '1.1.0'),
     {
         schemas: ['https://cs-si.github.io/eopf-stac-extension/v1.2.0/schema.json'],
         readmes: ['https://raw.githubusercontent.com/CS-SI/eopf-stac-extension/v1.2.0/README.md'],
