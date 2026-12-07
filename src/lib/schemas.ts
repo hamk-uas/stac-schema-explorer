@@ -6,9 +6,11 @@ import addFormats from 'ajv-formats';
 import addFormatsDraft2019 from 'ajv-formats-draft2019';
 
 import { isHttpUrl, normalizeSchemaUrl } from './extensions';
-import { CORE, type StacType } from './model';
+import { CORE, coreSchemaUrl } from './model';
 import { escapePointerSegment, splitPointer } from './pointer';
 import { isVendored } from './vendored';
+
+export { coreSchemaUrl };
 
 export type FetchJson = (url: string) => Promise<unknown>;
 
@@ -17,16 +19,6 @@ export const networkFetchJson: FetchJson = async (url) => {
     if (!response.ok) throw new Error(`${response.status} ${response.statusText} (${url})`);
     return response.json();
 };
-
-const CORE_PATHS: Record<StacType, string> = {
-    Catalog: 'catalog-spec/json-schema/catalog.json',
-    Collection: 'collection-spec/json-schema/collection.json',
-    Feature: 'item-spec/json-schema/item.json',
-};
-
-export function coreSchemaUrl(type: StacType, stacVersion: string): string {
-    return `https://schemas.stacspec.org/v${stacVersion}/${CORE_PATHS[type]}`;
-}
 
 type Draft = '07' | '2019' | '2020';
 

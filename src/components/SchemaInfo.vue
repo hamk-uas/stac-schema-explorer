@@ -7,7 +7,7 @@ import type { EmbeddedSourceInfo } from '../lib/embedded-probe';
 import { isHttpUrl, PREFIXES_WITHOUT_SCHEMA, repoUrl } from '../lib/extensions';
 import { schemaLayer, schemaOrigin } from '../lib/layers';
 import { inlineMarkdown } from '../lib/markdown';
-import { CORE, type SourceInfo } from '../lib/model';
+import { CORE, coreSchemaUrl, type SourceInfo } from '../lib/model';
 import { softwareFor } from '../lib/software';
 import { isVendored } from '../lib/vendored';
 import Checked from './Checked.vue';
@@ -70,6 +70,20 @@ const links = computed(() => {
     if (props.source === CORE) {
         const version = props.info?.version;
         out.push({ label: 'specification ↗', href: `https://github.com/radiantearth/stac-spec/tree/${version ? `v${version}` : 'master'}`, title: 'Open the STAC specification in a new tab' });
+        if (version) {
+            out.push(
+                { label: 'Catalog schema ↗', href: coreSchemaUrl('Catalog', version), title: `Open the published STAC ${version} Catalog JSON Schema in a new tab` },
+                { label: 'Collection schema ↗', href: coreSchemaUrl('Collection', version), title: `Open the published STAC ${version} Collection JSON Schema in a new tab` },
+                { label: 'Item schema ↗', href: coreSchemaUrl('Feature', version), title: `Open the published STAC ${version} Item JSON Schema in a new tab` },
+            );
+            if (isVendored(coreSchemaUrl('Feature', version))) {
+                out.push({
+                    label: 'documented copies ↗',
+                    href: `https://github.com/hamk-uas/stac-schema-explorer/tree/main/schemas/schemas.stacspec.org/v${version}`,
+                    title: 'Open the enriched STAC core schemas with titles and descriptions on GitHub in a new tab',
+                });
+            }
+        }
         return out;
     }
     const specification = known.value?.convention.versions.find((v) => v.version === known.value?.version)?.specification

@@ -5,6 +5,16 @@ export const STAC_TYPES: readonly StacType[] = ['Catalog', 'Collection', 'Featur
 export const STAC_VERSIONS = ['1.1.0', '1.0.0'] as const;
 export type StacVersion = (typeof STAC_VERSIONS)[number];
 
+const CORE_PATHS: Record<StacType, string> = {
+    Catalog: 'catalog-spec/json-schema/catalog.json',
+    Collection: 'collection-spec/json-schema/collection.json',
+    Feature: 'item-spec/json-schema/item.json',
+};
+
+export function coreSchemaUrl(type: StacType, stacVersion: string): string {
+    return `https://schemas.stacspec.org/v${stacVersion}/${CORE_PATHS[type]}`;
+}
+
 /** Top-level metadata containers on embedded-metadata nodes (Zarr/netCDF `attributes`, TIFF `tags` and `geo_keys`). */
 export const EMBEDDED_CONTAINERS = ['attributes', 'tags', 'geo_keys'] as const;
 
