@@ -176,7 +176,9 @@ export function collectFields(store: SchemaStore, schemaUrl: string, commonField
     const prefixes = declaredPrefixes(store.getDocument(schemaUrl)) ?? guessPrefix(store, schemaUrl);
     const isOwn = (key: string) => {
         const prefix = prefixOf(key);
-        return prefixes.length > 0 ? prefix !== undefined && prefixes.includes(prefix) : prefix === undefined && !CORE_KEYS.has(key);
+        return prefixes.length > 0
+            ? (prefix !== undefined ? prefixes.includes(prefix) : !CORE_KEYS.has(key) && prefixes.includes(key))
+            : prefix === undefined && !CORE_KEYS.has(key);
     };
     const isForeignField = (key: string) => (prefixOf(key) !== undefined && !isOwn(key))
         || (prefixes.length > 0 && !!commonFields?.has(key));

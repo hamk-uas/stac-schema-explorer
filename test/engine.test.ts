@@ -191,6 +191,24 @@ describe('probe with the default extensions', () => {
         expect(Object.keys(doc)).toEqual(['kind', 'size', 'start', 'end', 'note']);
         expect(requirementText({ when: 'kind is "array"' }, true)).toBe('required here when kind is "array"');
     });
+
+    it('collects an unprefixed field matching the schema prefix and omits properties forbidden by { not: {} }', async () => {
+        const v12 = 'https://stac-extensions.github.io/alternate-assets/v1.2.0/schema.json';
+        const res12 = await probe(fixtureStore(), '1.1.0', [v12]);
+        const src12 = res12.sources.find((s) => s.key === v12)!;
+        expect(src12.prefixes).toEqual(['alternate']);
+        expect(src12.fields.sort()).toEqual(['alternate', 'alternate:name']);
+        expect([...placed(res12, 'Collection', v12, 'alternate').keys()].sort()).toEqual(['/assets/data', '/item_assets/data']);
+        expect([...placed(res12, 'Collection', v12, 'alternate:name').keys()].sort()).toEqual(['/assets/data', '/item_assets/data']);
+        expect(res12.templates.Feature.conflicts.map((c) => `${c.location}:${c.field}`).sort())
+            .toEqual(['/assets:alternate', '/assets:alternate:name']);
+
+        const v11 = 'https://stac-extensions.github.io/alternate-assets/v1.1.0/schema.json';
+        const res11 = await probe(fixtureStore(), '1.1.0', [v11]);
+        expect([...placed(res11, 'Collection', v11, 'alternate').keys()].sort()).toEqual(['/assets/data', '/item_assets/data']);
+        expect([...placed(res11, 'Feature', v11, 'alternate').keys()]).toEqual(['/assets/data']);
+        expect(res11.templates.Feature.conflicts).toEqual([]);
+    });
 });
 
 describe('schemas that validate fields of other extensions', () => {

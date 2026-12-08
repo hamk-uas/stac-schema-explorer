@@ -285,6 +285,7 @@ export class Sampler {
 
     private sampleUncached(input: Schema, depth: number, refs: Set<string>): Json[] {
         const schema = this.flatten(input, refs);
+        if (schema.not === true || (isSchema(schema.not) && Object.keys(schema.not).length === 0)) return [];
         const results: Json[] = [];
         if ('const' in schema) return [schema.const as Json];
         if (Array.isArray(schema.examples)) results.push(...(schema.examples as Json[]));
