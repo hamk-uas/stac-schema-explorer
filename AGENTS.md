@@ -118,10 +118,13 @@ completeness. Treat them as the acceptance gate for enrichment.
 Format and convention schemas for metadata embedded in data assets (README
 "Embedded metadata schemas") have the same roles as STAC core and extensions.
 Zarr conventions are vendored through the manifest like extensions. Schemas
-without an official JSON Schema (Zarr core, netCDF, TIFF, CF, ACDD, UNC, GeoTIFF,
-GDAL, xarray, EOPF) are **authored** under `AUTHORED_BASE`
-(`scripts/manifest.mjs`), have no upstream copy, say "Unofficial JSON Schema"
-in their description and are published at their `$id` by `vite.config.ts`.
+without a node-level official JSON Schema (Zarr core, netCDF, TIFF, CF, ACDD,
+UNC, GeoTIFF, GDAL, xarray, EOPF, georvq, and Zarr `inline-array`,
+`missing_value` and `seamless` whose upstream files are bare value schemas,
+pre-`zarr_conventions` UUID keys or unedited templates) are **authored** under
+`AUTHORED_BASE` (`scripts/manifest.mjs`), have no upstream copy, say
+"Unofficial JSON Schema" in their description and are published at their `$id`
+by `vite.config.ts`.
 
 - Every schema validates one format **node** (Zarr group/array, netCDF
   group/variable, TIFF file/image); conventions add fields under `attributes`,
@@ -130,9 +133,12 @@ in their description and are published at their `$id` by `vite.config.ts`.
 - `registry.json` and `crosswalk.json` are contracts read by Observatory. Identify
   Zarr conventions by UUID, not name or URL. Changing ids, paths, relations or
   conversion names requires coordinated Observatory changes. Vendor Zarr
-  conventions at a release tag; one without a release yet (NZ, cs) is pinned to a
-  commit, and its version records the URL its schema declares for itself as
-  `declaredSchema` (an optional field), so declaring data loads the vendored copy.
+  conventions at a release tag; one without a release yet (`cs`,
+  `links-references`, `bytes-attributes`, `non-finite-attributes`, `geoemb`,
+  `tessera`) is pinned to a commit, and its version records the URL its schema
+  declares for itself as `declaredSchema` (an optional field), so declaring data
+  loads the vendored copy (`coords` and the authored Zarr convention schemas also
+  use `declaredSchema` for the URLs their specs name).
 - The readers in `src/lib/readers` are a contract too: exported as
   `stac-schema-explorer/readers` (`package.json` `exports`, TypeScript source),
   they produce the nodes the format schemas describe. They import only their own
@@ -254,10 +260,11 @@ Use Node >=22 and pnpm as pinned in [package.json](package.json).
   picker that marks which fields a program interprets, writes or ignores; 📜 standards
   as presets of conventions with requirement levels (GeoZarr, still a draft over the
   zarr-conventions; COG; CF-compliant netCDF); more software (QGIS, R terra/stars,
-  xpystac, geotiff.js, zarr-python) once their behaviour is verified; currency of
-  vendored STAC extension versions. Add the geo-embeddings Zarr
-  convention (`geoemb:`, used by TESSERA) when it has a released schema (its declared
-  `refs/tags/v1` schema URL did not resolve when last checked).
+  xpystac, geotiff.js, zarr-python) once their behaviour is verified. Move
+  commit-pinned Zarr conventions (`cs`, `links-references`, `bytes-attributes`,
+  `non-finite-attributes`, `geoemb`, `tessera`) and authored Zarr node schemas
+  (`inline-array`, `missing-value`, `seamless`) to upstream release tags once
+  upstream publishes compliant node-level schemas.
 
 ## Keep this guide current
 

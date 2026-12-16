@@ -1,6 +1,6 @@
 import crosswalkDocument from '../../schemas/hamk-uas.github.io/stac-schema-explorer/schemas/crosswalk.json';
 import registryDocument from '../../schemas/hamk-uas.github.io/stac-schema-explorer/schemas/registry.json';
-import { normalizeSchemaUrl } from './extensions';
+import { extensionWithoutVersion, normalizeSchemaUrl } from './extensions';
 
 /**
  * Data formats and the conventions that add fields to their embedded metadata (the counterparts of STAC core and STAC
@@ -125,10 +125,10 @@ export function stacCounterparts(schemaUrl: string, path: readonly string[]): Cr
         && entry.embedded.path.slice(0, path.length).every((segment, i) => segment === '*' || segment === path[i]));
 }
 
-/** Embedded fields that a STAC field corresponds to (by the field's key, and its extension schema unless it is core). */
+/** Embedded fields that a STAC field corresponds to (by the field's key, and its extension family unless it is core). */
 export function embeddedCounterparts(field: string, extensionUrl?: string): CrosswalkEntry[] {
     return CROSSWALK.filter((entry) => entry.stac.paths.some((path) => path[0] === field)
-        && (!entry.stac.schema || !extensionUrl || entry.stac.schema === normalizeSchemaUrl(extensionUrl)));
+        && (!entry.stac.schema || !extensionUrl || extensionWithoutVersion(entry.stac.schema) === extensionWithoutVersion(extensionUrl)));
 }
 
 /** A readable name of the schema an embedded field comes from: `Zarr v3`, `proj v0.1 (Zarr convention)`, `CF 1.13`. */

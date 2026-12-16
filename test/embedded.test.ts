@@ -26,8 +26,10 @@ describe('conventions', () => {
     it('relates embedded fields and STAC fields in both directions', () => {
         expect(stacCounterparts(ZC('proj'), ['attributes', 'proj:code']).map((e) => e.id)).toEqual(['proj-code']);
         expect(stacCounterparts(`${B}gdal/v0.1.0/schema.json`, ['gdal_metadata', 'bands', '0', 'SCALE']).map((e) => e.id)).toEqual(['gdal-scale']);
-        expect(embeddedCounterparts('proj:code', 'https://stac-extensions.github.io/projection/v2.0.0/schema.json').map((e) => e.id))
-            .toEqual(['proj-code', 'geotiff-projected-crs', 'geotiff-geodetic-crs']);
+        for (const ver of ['v2.1.0', 'v2.0.0']) {
+            expect(embeddedCounterparts('proj:code', `https://stac-extensions.github.io/projection/${ver}/schema.json`).map((e) => e.id))
+                .toEqual(['proj-code', 'geotiff-projected-crs', 'geotiff-geodetic-crs', 'georvq-product-epsg']);
+        }
         expect(embeddedCounterparts('title').map((e) => e.id)).toEqual(['acdd-title']);
     });
 });
@@ -96,22 +98,22 @@ describe('embedded placement probing', () => {
     });
 
     it('places NZ in Zarr v3 groups and arrays, and recognises it however data declares it', async () => {
-        const NZ = 'https://raw.githubusercontent.com/zarr-conventions/nz/7c923cf7b5467c1a873ca93c9223bf08d60efc07/schema.json';
+        const NZ = ZC('nz');
         const store = fixtureStore();
         const result = await probeEmbedded(store, [NZ]);
         expect(result.nodes.map((n) => n.key)).toEqual(['zarr-v3:group', 'zarr-v3:array']);
         const at = (key: string, field: string) => result.nodes.find((n) => n.key === key)!.placements.find((p) => p.source === NZ && p.field === field);
         expect(at('zarr-v3:group', 'conventions')).toMatchObject({ location: '/attributes', kind: 'validated' });
+        expect(at('zarr-v3:group', 'Conventions')).toMatchObject({ location: '/attributes', kind: 'validated' });
         expect(at('zarr-v3:array', '_FillValue')).toMatchObject({ location: '/attributes' });
-        // The schema checks `conventions` only in groups: in arrays it is allowed but not validated.
+        // The schema checks `conventions` / `Conventions` only in groups: in arrays they are allowed but not validated.
         expect(at('zarr-v3:array', 'conventions')?.kind).toBe('presence');
         for (const node of result.nodes) expect(node.errors, node.key).toEqual([]);
 
-        // Data declares the v1 URL its schema names, which is not published yet: it is read as the vendored draft.
         const declared = {
             zarr_format: 3, node_type: 'group',
             attributes: {
-                zarr_conventions: [{ uuid: 'd0a980b5-c644-4dcc-85a1-283799a58f40', schema_url: 'https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v1/schema.json', name: 'NZ-1.0' }],
+                zarr_conventions: [{ uuid: 'd0a980b5-c644-4dcc-85a1-283799a58f40', schema_url: NZ, name: 'NZ-1.0' }],
                 conventions: 'NZ-1.0',
             },
         };
@@ -315,6 +317,127 @@ describe('embedded placement probing', () => {
         for (const key of ['zarr-v3:array', 'zarr-v2:array']) {
             expect(result.nodes.find((n) => n.key === key)!.notApplicable, key).toContain(STAC);
         }
+    });
+
+    it('places cross-node referencing conventions (links-references, coords, provenance) according to node constraints', async () => {
+        const LINKS = fromConventionShortId('links-references@v1-draft');
+        const COORDS = fromConventionShortId('coords@v0.1');
+        const PROV = fromConventionShortId('provenance@v0.2.0');
+        const store = fixtureStore();
+        const result = await probeEmbedded(store, [LINKS, COORDS, PROV]);
+        for (const n of result.nodes) expect(n.errors, n.key).toEqual([]);
+        const at = (key: string, source: string, location?: string) => result.nodes.find((n) => n.key === key)!.placements
+            .filter((p) => p.source === source && (!location || p.location === location)).map((p) => p.field).sort();
+
+        // links-references places group links (composing ref) on groups and object-reference markers on Zarr v3 string arrays only.
+        for (const key of ['zarr-v3:group', 'zarr-v2:group']) {
+            expect(at(key, LINKS, '/attributes/links_references'), key).toEqual(['links']);
+            expect(at(key, LINKS, '/attributes/links_references/links/external/ref'), key).toEqual(['node', 'uri']);
+        }
+        expect(at('zarr-v3:array', LINKS, '/attributes/links_references')).toEqual(['references']);
+        expect(result.nodes.find((n) => n.key === 'zarr-v2:array')!.notApplicable).toContain(LINKS);
+
+        // coords and provenance apply to both groups and arrays; coords's declared v1 URL resolves to the vendored v0.1 copy.
+        for (const key of ['zarr-v3:group', 'zarr-v3:array', 'zarr-v2:group', 'zarr-v2:array']) {
+            expect(at(key, COORDS, '/attributes'), key).toEqual(['coords:coordinates', 'coords:version']);
+            expect(at(key, PROV, '/attributes'), key).toEqual(['provenance:steps']);
+        }
+        const coordsDeclared = {
+            zarr_format: 3, node_type: 'array',
+            attributes: { zarr_conventions: [{ uuid: '6ca4454a-658a-4348-a667-b39ced0e58cb', schema_url: 'https://raw.githubusercontent.com/zarr-conventions/coords/refs/tags/v1/schema.json' }] },
+        };
+        expect(nodeConventions('zarr-v3', coordsDeclared, coordsDeclared)).toEqual([COORDS]);
+        expect(stacCounterparts(PROV, ['attributes', 'provenance:steps']).map((e) => e.id)).toEqual(['provenance-software']);
+    });
+
+    it('places geoemb and tessera embedding conventions on Zarr groups and relates them to STAC embeddings', async () => {
+        const GEOEMB = fromConventionShortId('geoemb@v1-draft');
+        const TESSERA = fromConventionShortId('tessera@v1-draft');
+        const EMB_STAC = 'https://stac-extensions.github.io/embeddings/v1.0.0/schema.json';
+        const store = fixtureStore();
+        const result = await probeEmbedded(store, [GEOEMB, TESSERA]);
+        for (const n of result.nodes) expect(n.errors, n.key).toEqual([]);
+        const at = (key: string, source: string) => result.nodes.find((n) => n.key === key)!.placements
+            .filter((p) => p.source === source && p.location === '/attributes').map((p) => p.field).sort();
+
+        for (const key of ['zarr-v3:group', 'zarr-v2:group']) {
+            expect(at(key, GEOEMB), key).toContain('geoemb:quantization');
+            expect(at(key, TESSERA), key).toContain('tessera:n_bands');
+        }
+        for (const key of ['zarr-v3:array', 'zarr-v2:array']) {
+            expect(result.nodes.find((n) => n.key === key)!.notApplicable, key).toEqual([GEOEMB, TESSERA]);
+        }
+
+        // Real TESSERA group declaring the untagged v1 URLs validates against the vendored drafts.
+        const zoneGroup = {
+            zarr_format: 3,
+            node_type: 'group',
+            attributes: {
+                zarr_conventions: [
+                    { uuid: '61c12cc5-0e28-4056-999a-480cf3fb7e4c', schema_url: 'https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/refs/tags/v1/schema.json', name: 'geoemb:' },
+                    { uuid: 'e7f90d5f-019e-4a38-802f-9fa695e26c71', schema_url: 'https://raw.githubusercontent.com/ucam-eo/zarr-convention-tessera/refs/tags/v1/schema.json', name: 'tessera:' },
+                ],
+                'geoemb:type': 'pixel',
+                'geoemb:dimensions': 128,
+                'geoemb:model': 'https://geotessera.org/model/1.0',
+                'geoemb:source_data': ['https://sentinel.esa.int/web/sentinel/missions/sentinel-2'],
+                'geoemb:data_type': 'int8',
+                'geoemb:gsd': 10,
+                'geoemb:quantization': { method: 'per_pixel_scale', original_dtype: 'float32', quantized_dtype: 'int8', scale: { type: 'array', array_name: 'scales', nodata: '+inf' } },
+                'tessera:dataset_version': 'v1',
+                'tessera:year': 2024,
+                'tessera:utm_zone': 30,
+                'tessera:n_bands': 128,
+                'tessera:model_version': '1.0',
+            },
+        };
+        expect(nodeConventions('zarr-v3', zoneGroup, zoneGroup)).toEqual([GEOEMB, TESSERA]);
+        expect(await validateNode(store, zoneGroup, `${B}zarr/v3/schema.json`, [GEOEMB, TESSERA])).toEqual([]);
+        expect(stacCounterparts(GEOEMB, ['attributes', 'geoemb:quantization']).map((e) => e.id).sort()).toEqual(['geoemb-original-dtype', 'geoemb-quantization-method']);
+        expect(embeddedCounterparts('emb:dimensions', EMB_STAC).map((e) => e.id).sort()).toEqual(['geoemb-dimensions', 'georvq-output-count', 'tessera-n-bands']);
+    });
+
+    it('probes and validates lan, bytes-attributes, non-finite-attributes, inline-array, missing-value, seamless and georvq', async () => {
+        const LAN = fromConventionShortId('lan@v1.0.0');
+        const BYTES = fromConventionShortId('bytes-attributes@v1-draft');
+        const NONFIN = fromConventionShortId('non-finite-attributes@v1-draft');
+        const INLINE = fromConventionShortId('inline-array@v1-draft');
+        const MISSING = fromConventionShortId('missing-value@0.1.0');
+        const SEAMLESS = fromConventionShortId('seamless@0.1.0');
+        const GEORVQ = fromConventionShortId('georvq@0.5.0');
+        const store = fixtureStore();
+        const result = await probeEmbedded(store, [LAN, BYTES, NONFIN, INLINE, MISSING, SEAMLESS, GEORVQ]);
+        for (const n of result.nodes) expect(n.errors, n.key).toEqual([]);
+        const at = (key: string, source: string, location = '/attributes') => result.nodes.find((n) => n.key === key)!.placements
+            .filter((p) => p.source === source && p.location === location).map((p) => p.field).sort();
+
+        expect(at('zarr-v3:group', LAN)).toEqual(['lan:defaultLocale', 'lan:freeText', 'lan:otherLocale']);
+        for (const v of [BYTES, NONFIN, INLINE]) {
+            expect(result.nodes.find((n) => n.key === 'zarr-v3:group')!.notApplicable).not.toContain(v);
+            expect(result.nodes.find((n) => n.key === 'zarr-v3:array')!.notApplicable).not.toContain(v);
+        }
+        expect(at('zarr-v3:array', MISSING)).toEqual(['missing_value']);
+        expect(result.nodes.find((n) => n.key === 'zarr-v3:group')!.notApplicable).toContain(MISSING);
+        expect(at('zarr-v3:group', SEAMLESS)).toEqual(['seamless']);
+        expect(result.nodes.find((n) => n.key === 'zarr-v3:array')!.notApplicable).toContain(SEAMLESS);
+        expect(at('zarr-v3:group', GEORVQ)).toEqual(['decoders', 'georvq', 'georvq_aux', 'names']);
+        expect(at('zarr-v3:array', GEORVQ)).toEqual(['georvq_asset', 'georvq_quality']);
+
+        // bytes-attributes checks canonical base64; inline-array checks {values, shape, data_type}.
+        const bytesOk = {
+            zarr_format: 3, node_type: 'group',
+            attributes: { zarr_conventions: [{ uuid: '2de6770a-9c00-4432-9e84-dd9e1dfed441' }, { uuid: '551e1edc-9717-4795-b149-5b855b00648c' }],
+                blob: 'base64:AP8=', step_table: { values: [1, 2, 3, 4], shape: [2, 2], data_type: 'int8' } },
+        };
+        expect(nodeConventions('zarr-v3', bytesOk, bytesOk)).toEqual([BYTES, INLINE]);
+        expect(await validateNode(store, bytesOk, `${B}zarr/v3/schema.json`, [BYTES, INLINE])).toEqual([]);
+        const bytesBad = { ...bytesOk, attributes: { ...bytesOk.attributes, blob: 'base64:not-valid-base64!' } };
+        expect(await validateNode(store, bytesBad, `${B}zarr/v3/schema.json`, [BYTES])).not.toEqual([]);
+
+        // georvq root group is detected from attributes.georvq and links output/product metadata to STAC.
+        const georvqRoot = result.nodes.find((n) => n.key === 'zarr-v3:group')!.doc;
+        expect(nodeConventions('zarr-v3', georvqRoot, georvqRoot)).toContain(GEORVQ);
+        expect(stacCounterparts(GEORVQ, ['attributes', 'georvq', 'output', 'dtype']).map((e) => e.id)).toEqual(['georvq-output-dtype']);
     });
 
     it('validates a real node against its format and declared conventions', async () => {

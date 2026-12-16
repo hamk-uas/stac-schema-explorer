@@ -1,0 +1,2235 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stac-extensions.github.io/mlm/v1.6.0/schema.json",
+  "title": "Machine Learning Model STAC Extension Schema",
+  "description": "This object represents the metadata for a Machine Learning Model (MLM) used in STAC documents.",
+  "$comment": "Use 'allOf+if/then' for each 'type' to allow implementations to report more specific messages about the exact case in error (if any). Using only a 'oneOf/allOf' with the 'type' caused any incompatible 'type' to be reported first with a minimal and poorly described error by 'pystac'.",
+  "allOf": [
+    {
+      "description": "This is the schema for STAC extension MLM in Items.",
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "Feature"
+          }
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "description": "Schema to validate the MLM fields permitted under Item properties or Assets properties.",
+            "type": "object",
+            "required": [
+              "properties",
+              "assets"
+            ],
+            "properties": {
+              "properties": {
+                "$comment": "Schema to validate the MLM fields permitted under Item properties.",
+                "$ref": "#/$defs/mlmItemFields"
+              },
+              "assets": {
+                "additionalProperties": {
+                  "$comment": "Schema to validate the MLM fields permitted under Asset properties.",
+                  "$ref": "#/$defs/mlmAssetFields"
+                }
+              }
+            }
+          },
+          {
+            "$ref": "#/$defs/stac_extensions_mlm"
+          },
+          {
+            "$comment": "Schema to validate cross-references of bands between MLM inputs and any compliant section describing them using another STAC definition.",
+            "$ref": "#/$defs/AnyBandsRef"
+          },
+          {
+            "$comment": "Schema to validate cross-references of variables between MLM inputs and any compliant section describing them using another STAC definition.",
+            "$ref": "#/$defs/AnyVariablesRef"
+          },
+          {
+            "$comment": "Schema to validate that at least one Asset defines a model role.",
+            "$ref": "#/$defs/AssetModelRoleMinimumOneDefinition"
+          },
+          {
+            "$comment": "Schema to validate any Asset containing an entrypoint is associated with code role.",
+            "$ref": "#/$defs/AssetCodeRoleWithEntrypoint"
+          },
+          {
+            "$comment": "Schema to validate that the Asset model properties are mutually exclusive to the model role.",
+            "$ref": "#/$defs/AssetModelRequiredProperties"
+          }
+        ]
+      }
+    },
+    {
+      "description": "This is the schema for STAC extension MLM in Collections.",
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "Collection"
+          }
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "summaries": {
+                "$ref": "#/$defs/mlmCollectionSummaryFields"
+              },
+              "assets": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/mlmAssetFields"
+                }
+              },
+              "item_assets": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/mlmAssetFields"
+                }
+              }
+            }
+          },
+          {
+            "$ref": "#/$defs/stac_extensions_mlm"
+          }
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "stac_extensions_mlm": {
+      "type": "object",
+      "required": [
+        "stac_extensions"
+      ],
+      "properties": {
+        "stac_extensions": {
+          "type": "array",
+          "contains": {
+            "const": "https://stac-extensions.github.io/mlm/v1.6.0/schema.json"
+          }
+        }
+      }
+    },
+    "stac_extensions_datacube_variables": {
+      "$comment": "STAC extension reference to [https://github.com/stac-extensions/datacube]. V2 and above is required to reference 'cube:variables'.",
+      "type": "object",
+      "required": [
+        "stac_extensions"
+      ],
+      "properties": {
+        "stac_extensions": {
+          "type": "array",
+          "contains": {
+            "type": "string",
+            "pattern": "https://stac-extensions\\.github\\.io/datacube/v2(\\.[0-9]+){2}/schema\\.json"
+          }
+        }
+      }
+    },
+    "stac_extensions_datacube_variables_field": {
+      "type": "object",
+      "required": [
+        "cube:variables"
+      ],
+      "properties": {
+        "cube:variables": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": true
+        }
+      }
+    },
+    "stac_extensions_datacube_variables_item": {
+      "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Item field named 'properties' containing 'cube:variables' as described in [https://github.com/stac-extensions/datacube#fields].",
+      "properties": {
+        "properties": {
+          "$ref": "#/$defs/stac_extensions_datacube_variables_field"
+        }
+      }
+    },
+    "stac_extensions_datacube_variables_asset": {
+      "required": [
+        "assets"
+      ],
+      "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Asset containing 'cube:variables' as described in [https://github.com/stac-extensions/datacube#fields].",
+      "properties": {
+        "assets": {
+          "additionalProperties": {
+            "if": {
+              "$ref": "#/$defs/AssetModelRole"
+            },
+            "then": {
+              "$ref": "#/$defs/stac_extensions_datacube_variables_field"
+            }
+          }
+        }
+      }
+    },
+    "stac_extensions_eo": {
+      "type": "object",
+      "required": [
+        "stac_extensions"
+      ],
+      "properties": {
+        "stac_extensions": {
+          "type": "array",
+          "contains": {
+            "type": "string",
+            "pattern": "https://stac-extensions\\.github\\.io/eo/v1(\\.[0-9]+){2}/schema\\.json"
+          }
+        }
+      }
+    },
+    "stac_extensions_eo_bands_item": {
+      "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Item field named 'properties' containing 'eo:bands' as described in [https://github.com/stac-extensions/eo#item-properties-or-asset-fields].",
+      "properties": {
+        "properties": {
+          "required": [
+            "eo:bands"
+          ],
+          "properties": {
+            "eo:bands": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "stac_extensions_eo_bands_asset": {
+      "required": [
+        "assets"
+      ],
+      "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Asset containing 'eo:bands' as described in [https://github.com/stac-extensions/eo#item-properties-or-asset-fields].",
+      "properties": {
+        "assets": {
+          "additionalProperties": {
+            "if": {
+              "$ref": "#/$defs/AssetModelRole"
+            },
+            "then": {
+              "required": [
+                "eo:bands"
+              ],
+              "properties": {
+                "eo:bands": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stac_extensions_raster": {
+      "type": "object",
+      "required": [
+        "stac_extensions"
+      ],
+      "properties": {
+        "stac_extensions": {
+          "type": "array",
+          "contains": {
+            "type": "string",
+            "pattern": "https://stac-extensions\\.github\\.io/raster/v1(\\.[0-9]+){2}/schema\\.json"
+          }
+        }
+      }
+    },
+    "stac_extensions_raster_bands_asset": {
+      "required": [
+        "assets"
+      ],
+      "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Item at least one Asset field containing 'raster:bands' as described in [https://github.com/stac-extensions/raster/tree/v1.1.0#item-asset-fields].",
+      "properties": {
+        "assets": {
+          "additionalProperties": {
+            "if": {
+              "$ref": "#/$defs/AssetModelRole"
+            },
+            "then": {
+              "required": [
+                "raster:bands"
+              ],
+              "properties": {
+                "raster:bands": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$comment": "Raster extension does not explicitly indicate a 'name', but one is needed for MLM.",
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Name",
+                        "description": "Name of the band or variable referring to an extended definition (see Bands and Data Variable details)."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stac_version_1.1": {
+      "$comment": "Requirement for STAC 1.1 or above.",
+      "type": "object",
+      "required": [
+        "stac_version"
+      ],
+      "properties": {
+        "stac_version": {
+          "pattern": "1\\.[1-9][0-9]*\\.[0-9]+(-.*)?",
+          "title": "STAC Version",
+          "description": "STAC specification version (1.1.0 or newer)."
+        }
+      }
+    },
+    "fields": {
+      "description": "All possible MLM fields regardless of the level they apply (Collection, Item, Asset, Link).",
+      "type": "object",
+      "properties": {
+        "mlm:name": {
+          "$ref": "#/$defs/mlm:name"
+        },
+        "mlm:architecture": {
+          "$ref": "#/$defs/mlm:architecture"
+        },
+        "mlm:tasks": {
+          "$ref": "#/$defs/mlm:tasks",
+          "title": "Tasks",
+          "description": "Specifies the Machine Learning tasks for which the model can be used for. If multi-tasks outputs are provided by distinct model heads, specify all available tasks under the main properties and specify respective tasks in each Model Output Object."
+        },
+        "mlm:framework": {
+          "$ref": "#/$defs/mlm:framework"
+        },
+        "mlm:framework_version": {
+          "$ref": "#/$defs/mlm:framework_version"
+        },
+        "mlm:memory_size": {
+          "$ref": "#/$defs/mlm:memory_size"
+        },
+        "mlm:total_parameters": {
+          "$ref": "#/$defs/mlm:total_parameters"
+        },
+        "mlm:pretrained": {
+          "$ref": "#/$defs/mlm:pretrained"
+        },
+        "mlm:pretrained_source": {
+          "$ref": "#/$defs/mlm:pretrained_source"
+        },
+        "mlm:batch_size_suggestion": {
+          "$ref": "#/$defs/mlm:batch_size_suggestion"
+        },
+        "mlm:accelerator": {
+          "$ref": "#/$defs/mlm:accelerator"
+        },
+        "mlm:accelerator_constrained": {
+          "$ref": "#/$defs/mlm:accelerator_constrained"
+        },
+        "mlm:accelerator_summary": {
+          "$ref": "#/$defs/mlm:accelerator_summary"
+        },
+        "mlm:accelerator_count": {
+          "$ref": "#/$defs/mlm:accelerator_count"
+        },
+        "mlm:input": {
+          "$ref": "#/$defs/mlm:input"
+        },
+        "mlm:output": {
+          "$ref": "#/$defs/mlm:output"
+        },
+        "mlm:hyperparameters": {
+          "$ref": "#/$defs/mlm:hyperparameters"
+        },
+        "mlm:artifact_type": {
+          "$ref": "#/$defs/mlm:artifact_type"
+        },
+        "mlm:compile_method": {
+          "$ref": "#/$defs/mlm:compile_method"
+        },
+        "mlm:entrypoint": {
+          "$ref": "#/$defs/mlm:entrypoint"
+        }
+      },
+      "$comment": "Allow properties not defined by MLM prefix to work with other extensions and attributes, but disallow undefined MLM fields.",
+      "patternProperties": {
+        "^(?!mlm:)": {}
+      },
+      "additionalProperties": false
+    },
+    "mlmCollectionSummaryFields": {
+      "allOf": [
+        {
+          "description": "Fields that are disallowed under the Collection summaries.",
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "mlm:input"
+                ]
+              },
+              {
+                "required": [
+                  "mlm:output"
+                ]
+              },
+              {
+                "required": [
+                  "mlm:hyperparameters"
+                ]
+              },
+              {
+                "required": [
+                  "mlm:artifact_type"
+                ]
+              },
+              {
+                "required": [
+                  "mlm:compile_method"
+                ]
+              },
+              {
+                "required": [
+                  "mlm:entrypoint"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Fields that are known under the Collection summaries.",
+          "type": "object",
+          "properties": {
+            "mlm:name": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mlm:name"
+              },
+              "title": "Name",
+              "description": "A name for the model. This can include, but must be distinct, from simply naming the model architecture. If there is a publication or other published work related to the model, use the official name of the model."
+            },
+            "mlm:architecture": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mlm:architecture"
+              },
+              "title": "Architecture",
+              "description": "A generic and well established architecture name of the model."
+            },
+            "mlm:tasks": {
+              "description": "MLM tasks are arrays in Items. Collection summaries must collapse their values as flat array.",
+              "$comment": "Since the definition is already an array, reuse it directly rather than nesting in array.",
+              "$ref": "#/$defs/mlm:tasks",
+              "title": "Tasks"
+            },
+            "mlm:framework": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mlm:framework"
+              },
+              "title": "Framework",
+              "description": "Framework used to train the model (ex: PyTorch, TensorFlow). Typically, this will align with the applied `mlm:artifact_type` of the Model Asset."
+            },
+            "mlm:framework_version": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mlm:framework_version"
+              },
+              "title": "Framework Version",
+              "description": "The `framework` library version. Some models require a specific version of the machine learning `framework` to run."
+            },
+            "mlm:memory_size": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/mlm:memory_size"
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "minimum",
+                    "maximum"
+                  ],
+                  "properties": {
+                    "minimum": {
+                      "$ref": "#/$defs/mlm:memory_size"
+                    },
+                    "maximum": {
+                      "$ref": "#/$defs/mlm:memory_size"
+                    }
+                  }
+                }
+              ],
+              "title": "Memory Size",
+              "description": "The in-memory size of the model on the accelerator during inference (bytes)."
+            },
+            "mlm:total_parameters": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/mlm:total_parameters"
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "minimum",
+                    "maximum"
+                  ],
+                  "properties": {
+                    "minimum": {
+                      "$ref": "#/$defs/mlm:total_parameters"
+                    },
+                    "maximum": {
+                      "$ref": "#/$defs/mlm:total_parameters"
+                    }
+                  }
+                }
+              ],
+              "title": "Total Parameters",
+              "description": "Total number of model parameters, including trainable and non-trainable parameters."
+            },
+            "mlm:pretrained": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mlm:pretrained"
+              },
+              "title": "Pretrained",
+              "description": "Indicates if the model was pretrained. If the model was pretrained, consider providing `pretrained_source` if it is known."
+            },
+            "mlm:pretrained_source": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mlm:pretrained_source"
+              },
+              "title": "Pretrained Source",
+              "description": "The source of the pretraining. Can refer to popular pretraining datasets by name (i.e. Imagenet) or less known datasets by URL and description. If trained from scratch (i.e.: `pretrained = false`), the `null` value should be set explicitly."
+            },
+            "mlm:batch_size_suggestion": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/mlm:batch_size_suggestion"
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "minimum",
+                    "maximum"
+                  ],
+                  "properties": {
+                    "minimum": {
+                      "$ref": "#/$defs/mlm:batch_size_suggestion"
+                    },
+                    "maximum": {
+                      "$ref": "#/$defs/mlm:batch_size_suggestion"
+                    }
+                  }
+                }
+              ],
+              "title": "Batch Size Suggestion",
+              "description": "A suggested batch size for the accelerator and summarized hardware."
+            },
+            "mlm:accelerator": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mlm:accelerator"
+              },
+              "title": "Accelerator",
+              "description": "The intended computational hardware that runs inference. If undefined or set to `null` explicitly, the model does not require any specific accelerator."
+            },
+            "mlm:accelerator_constrained": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mlm:accelerator_constrained"
+              },
+              "title": "Accelerator Constrained",
+              "description": "Indicates if the intended `accelerator` is the only `accelerator` that can run inference. If undefined, it should be assumed `false`."
+            },
+            "mlm:accelerator_summary": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/mlm:accelerator_summary"
+              },
+              "title": "Accelerator Summary",
+              "description": "A high level description of the `accelerator`, such as its specific generation, or other relevant inference details."
+            },
+            "mlm:accelerator_count": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/mlm:accelerator_count"
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "minimum",
+                    "maximum"
+                  ],
+                  "properties": {
+                    "minimum": {
+                      "$ref": "#/$defs/mlm:accelerator_count"
+                    },
+                    "maximum": {
+                      "$ref": "#/$defs/mlm:accelerator_count"
+                    }
+                  }
+                }
+              ],
+              "title": "Accelerator Count",
+              "description": "A minimum amount of `accelerator` instances required to run the model."
+            }
+          },
+          "$comment": "Allow summaries not defined by MLM prefix to work with other extensions and attributes, but disallow undefined MLM fields.",
+          "patternProperties": {
+            "^(?!mlm:)": {}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "mlmItemFields": {
+      "description": "Schema to validate the MLM fields permitted under Item properties.",
+      "allOf": [
+        {
+          "description": "Fields that are mandatory under the Item properties.",
+          "required": [
+            "mlm:name",
+            "mlm:architecture",
+            "mlm:tasks",
+            "mlm:input",
+            "mlm:output"
+          ]
+        },
+        {
+          "description": "Fields that are disallowed under the Item properties.",
+          "$comment": "Particularity of the 'not/required' approach: they must be tested one by one. Otherwise, it validates that they are all (simultaneously) not present.",
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "mlm:artifact_type"
+                ]
+              },
+              {
+                "required": [
+                  "mlm:compile_method"
+                ]
+              },
+              {
+                "required": [
+                  "mlm:entrypoint"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Field with known definitions that must be validated.",
+          "$ref": "#/$defs/fields"
+        }
+      ]
+    },
+    "mlmAssetFields": {
+      "description": "Schema to validate the MLM fields permitted under Assets properties.",
+      "allOf": [
+        {
+          "description": "Fields that are disallowed under the Asset properties.",
+          "$comment": "Particularity of the 'not/required' approach: they must be tested one by one. Otherwise, it validates that they are all (simultaneously) not present.",
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "mlm:name"
+                ]
+              },
+              {
+                "required": [
+                  "mlm:input"
+                ]
+              },
+              {
+                "required": [
+                  "mlm:output"
+                ]
+              },
+              {
+                "required": [
+                  "mlm:hyperparameters"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "description": "Field with known definitions that must be validated.",
+          "$ref": "#/$defs/fields"
+        }
+      ]
+    },
+    "mlm:name": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_.\\-\\s]+[a-zA-Z0-9]$",
+      "title": "Name",
+      "description": "A name for the model. This can include, but must be distinct, from simply naming the model architecture. If there is a publication or other published work related to the model, use the official name of the model."
+    },
+    "mlm:architecture": {
+      "type": "string",
+      "title": "Model Architecture",
+      "description": "A descriptive name of the model architecture, typically a common name from the literature.",
+      "examples": [
+        "ResNet",
+        "VGG",
+        "GAN",
+        "Vision Transformer"
+      ]
+    },
+    "mlm:framework": {
+      "title": "Name of the machine learning framework used.",
+      "anyOf": [
+        {
+          "$comment": "Add more entries here as needed, and repeat them in the README.",
+          "description": "Notable predefined framework names.",
+          "type": "string",
+          "oneOf": [
+            {
+              "const": "PyTorch",
+              "title": "PyTorch"
+            },
+            {
+              "const": "TensorFlow",
+              "title": "TensorFlow"
+            },
+            {
+              "const": "scikit-learn",
+              "title": "Scikit Learn"
+            },
+            {
+              "const": "Hugging Face",
+              "title": "Hugging Face"
+            },
+            {
+              "const": "Keras",
+              "title": "Keras"
+            },
+            {
+              "const": "ONNX",
+              "title": "ONNX"
+            },
+            {
+              "const": "rgee",
+              "title": "Rgee"
+            },
+            {
+              "const": "spatialRF",
+              "title": "Spatial RF"
+            },
+            {
+              "const": "JAX",
+              "title": "JAX"
+            },
+            {
+              "const": "Flax",
+              "title": "Flax"
+            },
+            {
+              "const": "MXNet",
+              "title": "MXNet"
+            },
+            {
+              "const": "Caffe",
+              "title": "Caffe"
+            },
+            {
+              "const": "PyMC",
+              "title": "PyMC"
+            },
+            {
+              "const": "Weka",
+              "title": "Weka"
+            },
+            {
+              "const": "Paddle",
+              "title": "Paddle"
+            }
+          ]
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?=[^\\s._\\-]).*[^\\s._\\-]$",
+          "description": "Any other framework name to allow extension. Enum names should be preferred when possible to allow better portability."
+        }
+      ],
+      "description": "Framework used to train the model (ex: PyTorch, TensorFlow). Typically, this will align with the applied `mlm:artifact_type` of the Model Asset."
+    },
+    "mlm:framework_version": {
+      "title": "Framework version",
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+      "description": "The `framework` library version. Some models require a specific version of the machine learning `framework` to run."
+    },
+    "mlm:artifact_type": {
+      "type": "string",
+      "minLength": 1,
+      "examples": [
+        "torch.save",
+        "torch.jit.save",
+        "torch.export.save",
+        "tf.keras.Model.save",
+        "tf.keras.Model.save_weights",
+        "tf.keras.Model.export",
+        "safetensors.torch.save_file",
+        "safetensors.tensorflow.save_file",
+        "safetensors.flax.save_file",
+        "safetensors.paddle.save_file"
+      ],
+      "title": "Artifact Type",
+      "description": "Specifies the kind of model artifact, typically related to a particular ML framework (e.g. `torch.save`, `safetensors.torch.save_file`). Required when the `mlm:model` role is specified."
+    },
+    "mlm:compile_method": {
+      "type": "string",
+      "minLength": 1,
+      "examples": [
+        "aot",
+        "jit"
+      ],
+      "title": "Compile Method",
+      "description": "Describes the method used to compile the ML model either when the model is saved or at model runtime prior to inference."
+    },
+    "mlm:entrypoint": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Entrypoint script or function where the model can be invoked for inference on input data.",
+      "examples": [
+        "my_package.my_module:inference_function",
+        "inference.py"
+      ],
+      "title": "Entrypoint"
+    },
+    "mlm:tasks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "oneOf": [
+          {
+            "const": "regression",
+            "title": "Regression",
+            "description": "Generic regression that estimates a numeric and continuous value."
+          },
+          {
+            "const": "classification",
+            "title": "Classification",
+            "description": "Generic classification task that assigns class labels to an output."
+          },
+          {
+            "const": "scene-classification",
+            "title": "Scene Classification",
+            "description": "Specific classification task where the model assigns a single class label to an entire scene/area."
+          },
+          {
+            "const": "detection",
+            "title": "Detection",
+            "description": "Generic detection of the \"presence\" of objects or entities, with or without positions."
+          },
+          {
+            "const": "object-detection",
+            "title": "Object Detection",
+            "description": "Task corresponding to the identification of positions as bounding boxes of object detected in the scene."
+          },
+          {
+            "const": "segmentation",
+            "title": "Segmentation",
+            "description": "Generic tasks that regroups all types of segmentations tasks consisting of applying labels to pixels."
+          },
+          {
+            "const": "semantic-segmentation",
+            "title": "Semantic Segmentation",
+            "description": "Specific segmentation task where all pixels are attributed labels, without consideration for segments as unique objects."
+          },
+          {
+            "const": "instance-segmentation",
+            "title": "Instance Segmentation",
+            "description": "Specific segmentation task that assigns distinct labels for groups of pixels corresponding to object instances."
+          },
+          {
+            "const": "panoptic-segmentation",
+            "title": "Panoptic Segmentation",
+            "description": "Specific segmentation task that combines instance segmentation of objects and semantic labels for non-objects."
+          },
+          {
+            "const": "similarity-search",
+            "title": "Similarity Search",
+            "description": "Generic task to identify whether a query input corresponds to another reference within a corpus."
+          },
+          {
+            "const": "generative",
+            "title": "Generative",
+            "description": "Generic task that encompasses all synthetic data generation techniques."
+          },
+          {
+            "const": "image-captioning",
+            "title": "Image Captioning",
+            "description": "Specific task of describing the content of an image in words."
+          },
+          {
+            "const": "super-resolution",
+            "title": "Super Resolution",
+            "description": "Specific task that increases the quality and resolution of an image by increasing its high-frequency details."
+          },
+          {
+            "const": "downscaling",
+            "title": "Downscaling",
+            "description": "Specific task reduces the coarser data variables at larger scale to a smaller and finer scale of higher resolution."
+          }
+        ]
+      }
+    },
+    "mlm:memory_size": {
+      "description": "Memory size (in bytes) required to load the model with the specified accelerator.",
+      "type": "integer",
+      "minimum": 0,
+      "title": "Memory Size"
+    },
+    "mlm:total_parameters": {
+      "description": "Total number of model parameters (weights).",
+      "type": "integer",
+      "minimum": 0,
+      "title": "Total Parameters"
+    },
+    "mlm:pretrained": {
+      "type": "boolean",
+      "$comment": "If trained from scratch, the source should be explicitly 'null'. However, omitting the source if pretrained is allowed.",
+      "if": {
+        "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Item field named 'properties'.",
+        "properties": {
+          "properties": {
+            "$comment": "This is the JSON-object 'properties' definition for the STAC MLM pretraining reference.",
+            "properties": {
+              "mlm:pretrained": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Item field named 'properties'.",
+        "properties": {
+          "properties": {
+            "$comment": "This is the JSON-object 'properties' definition for the STAC MLM pretraining reference.",
+            "required": [
+              "mlm:pretrained_source"
+            ],
+            "properties": {
+              "mlm:pretrained_source": {
+                "const": null,
+                "title": "Pretrained Source",
+                "description": "The source of the pretraining. Can refer to popular pretraining datasets by name (i.e. Imagenet) or less known datasets by URL and description. If trained from scratch (i.e.: `pretrained = false`), the `null` value should be set explicitly."
+              }
+            }
+          }
+        }
+      },
+      "title": "Pretrained",
+      "description": "Indicates if the model was pretrained. If the model was pretrained, consider providing `pretrained_source` if it is known."
+    },
+    "mlm:pretrained_source": {
+      "description": "Pre-training dataset reference or training from scratch definition.",
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "The name or URI of the dataset used for pretraining the model.",
+          "examples": [
+            "ImageNet",
+            "EuroSAT"
+          ]
+        },
+        {
+          "type": "null",
+          "description": "Explicit mention that the model is trained from scratch."
+        }
+      ],
+      "title": "Pretrained Source"
+    },
+    "mlm:batch_size_suggestion": {
+      "description": "Recommended batch size to employ the model with the accelerator.",
+      "type": "integer",
+      "minimum": 0,
+      "title": "Batch Size Suggestion"
+    },
+    "mlm:accelerator": {
+      "oneOf": [
+        {
+          "type": "string",
+          "oneOf": [
+            {
+              "const": "amd64",
+              "title": "amd64"
+            },
+            {
+              "const": "cuda",
+              "title": "Cuda"
+            },
+            {
+              "const": "xla",
+              "title": "Xla"
+            },
+            {
+              "const": "amd-rocm",
+              "title": "Amd Rocm"
+            },
+            {
+              "const": "intel-ipex-cpu",
+              "title": "Intel Ipex Cpu"
+            },
+            {
+              "const": "intel-ipex-gpu",
+              "title": "Intel Ipex Gpu"
+            },
+            {
+              "const": "macos-arm",
+              "title": "Macos Arm"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Accelerator",
+      "description": "The intended computational hardware that runs inference. If undefined or set to `null` explicitly, the model does not require any specific accelerator."
+    },
+    "mlm:accelerator_constrained": {
+      "type": "boolean",
+      "default": false,
+      "title": "Accelerator Constrained",
+      "description": "Indicates if the intended `accelerator` is the only `accelerator` that can run inference. If undefined, it should be assumed `false`."
+    },
+    "mlm:accelerator_summary": {
+      "type": "string",
+      "title": "Accelerator Summary",
+      "description": "A high level description of the `accelerator`, such as its specific generation, or other relevant inference details."
+    },
+    "mlm:accelerator_count": {
+      "type": "integer",
+      "minimum": 1,
+      "title": "Accelerator Count",
+      "description": "A minimum amount of `accelerator` instances required to run the model."
+    },
+    "mlm:input": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/ModelInput"
+          },
+          {
+            "$ref": "#/$defs/ModelInputBandsDimensionRef"
+          },
+          {
+            "$ref": "#/$defs/ModelInputVariablesDimensionRef"
+          }
+        ]
+      },
+      "title": "Input",
+      "description": "Describes the transformation between the EO data and the model input."
+    },
+    "ModelInput": {
+      "title": "Model Input Object",
+      "type": "object",
+      "required": [
+        "name",
+        "input"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Name",
+          "description": "Name of the input variable defined by the model. If no explicit name is defined by the model, an informative name (e.g.: `\"RGB Time Series\"`) can be used instead."
+        },
+        "bands": {
+          "$ref": "#/$defs/ModelBandsVariables"
+        },
+        "variables": {
+          "$ref": "#/$defs/ModelBandsVariables"
+        },
+        "input": {
+          "$ref": "#/$defs/InputStructure"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Description",
+          "description": "Additional details about the input such as describing its purpose or expected source that cannot be represented by other properties."
+        },
+        "value_scaling": {
+          "$ref": "#/$defs/ValueScaling"
+        },
+        "resize_type": {
+          "$ref": "#/$defs/ResizeType"
+        },
+        "pre_processing_function": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ProcessingExpression"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ProcessingExpression"
+              },
+              "minItems": 1
+            }
+          ],
+          "title": "Pre Processing Function",
+          "description": "Custom preprocessing function(s) where rescaling, resize, and any other significant data preparation operations takes place. The `pre_processing_function` should be applied over all available `bands` and/or `variables` if any are defined. For operations applied only to specific `bands` or `variables`, employ the `expression` of Model Band or Variable Object instead. If multiple expressions are provided using the array structure, they should be applied sequentially in the same order, with each transformation result feeding into the following one."
+        }
+      }
+    },
+    "mlm:output": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/ModelOutput"
+          },
+          {
+            "$ref": "#/$defs/ModelOutputBandsDimensionRef"
+          },
+          {
+            "$ref": "#/$defs/ModelOutputVariablesDimensionRef"
+          }
+        ]
+      },
+      "title": "Output",
+      "description": "Describes each model output and how to interpret it."
+    },
+    "ModelOutput": {
+      "title": "Model Output Object",
+      "type": "object",
+      "required": [
+        "name",
+        "tasks",
+        "result"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Name",
+          "description": "Name of the output variable defined by the model. If no explicit name is defined by the model, an informative name can be used instead."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Description",
+          "description": "Additional details about the output such as describing its purpose or interpretation."
+        },
+        "tasks": {
+          "$ref": "#/$defs/mlm:tasks",
+          "title": "Tasks",
+          "description": "Specifies the Machine Learning tasks for which the output can be used for. This can be a subset of `mlm:tasks` defined under the Item `properties` as applicable."
+        },
+        "result": {
+          "$ref": "#/$defs/ResultStructure"
+        },
+        "bands": {
+          "$ref": "#/$defs/ModelBandsVariables"
+        },
+        "variables": {
+          "$ref": "#/$defs/ModelBandsVariables"
+        },
+        "classification:classes": {
+          "$ref": "#/$defs/ClassificationClasses"
+        },
+        "post_processing_function": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ProcessingExpression"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ProcessingExpression"
+              },
+              "minItems": 1
+            }
+          ],
+          "title": "Post Processing Function",
+          "description": "Custom postprocessing function(s) where normalization, rescaling, or any other significant operations takes place. The `post_processing_function` should be applied over all available `bands` and/or `variables` if any are defined. For operations applied only to specific `bands` or `variables`, employ the `expression` of Model Band or Variable Object instead. If multiple expressions are provided using the array structure, they should be applied sequentially in the same order, with each transformation result feeding into the following one."
+        }
+      }
+    },
+    "mlm:hyperparameters": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^[0-9a-zA-Z_.-]+$": true
+      },
+      "additionalProperties": false,
+      "title": "Hyperparameters",
+      "description": "Additional hyperparameters relevant for the model."
+    },
+    "InputStructure": {
+      "title": "Input Structure Object",
+      "type": "object",
+      "required": [
+        "shape",
+        "dim_order",
+        "data_type"
+      ],
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/DimensionShape",
+          "title": "Shape",
+          "description": "Shape of the input n-dimensional array (e.g.: $`B \\times C \\times H \\times W`$), including the batch size dimension. Each dimension must either be greater than 0 or -1 to indicate a variable dimension size."
+        },
+        "dim_order": {
+          "$ref": "#/$defs/DimensionOrder",
+          "title": "Dim Order",
+          "description": "Order of the `shape` dimensions by name."
+        },
+        "data_type": {
+          "$ref": "#/$defs/DataType",
+          "description": "The data type of values in the n-dimensional array. For model inputs, this should be the data type of the processed input supplied to the model inference function, not the data type of the source bands."
+        }
+      },
+      "description": "The N-dimensional array definition that describes the shape, dimension ordering, and data type."
+    },
+    "ResultStructure": {
+      "title": "Result Structure Object",
+      "type": "object",
+      "required": [
+        "shape",
+        "dim_order",
+        "data_type"
+      ],
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/DimensionShape",
+          "title": "Shape",
+          "description": "Shape of the n-dimensional result array (e.g.: $`B \\times H \\times W`$ or $`B \\times C`$), possibly including a batch size dimension. The dimensions must either be greater than 0 or -1 to indicate a variable size."
+        },
+        "dim_order": {
+          "$ref": "#/$defs/DimensionOrder",
+          "title": "Dim Order",
+          "description": "Order of the `shape` dimensions by name for the result array."
+        },
+        "data_type": {
+          "$ref": "#/$defs/DataType",
+          "description": "The data type of values in the n-dimensional array. For model outputs, this should be the data type of the result of the model inference without extra post processing."
+        }
+      },
+      "description": "The structure that describes the resulting output arrays/tensors from one model head."
+    },
+    "DimensionShape": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "minimum": -1
+      }
+    },
+    "DimensionOrder": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z-_]+$",
+        "examples": [
+          "batch",
+          "channel",
+          "bands",
+          "variables",
+          "temperature",
+          "pressure",
+          "time",
+          "height",
+          "width",
+          "depth",
+          "token",
+          "class",
+          "score",
+          "confidence",
+          "embedding"
+        ]
+      }
+    },
+    "ValueScaling": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/ValueScalingObject"
+          }
+        }
+      ],
+      "title": "Value Scaling",
+      "description": "Method to scale, normalize, or standardize the data inputs values, across dimensions, per corresponding dimension index, or `null` if none applies. These values often correspond to dataset or sensor statistics employed for training the model, but can come from another source as needed by the model definition. Consider using `pre_processing_function` for custom implementations or more complex combinations."
+    },
+    "ValueScalingObject": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "minimum",
+            "maximum"
+          ],
+          "properties": {
+            "type": {
+              "const": "min-max",
+              "title": "Scaling type",
+              "description": "Min-max normalization rescaling `(x - minimum) / (maximum - minimum)`."
+            },
+            "minimum": {
+              "type": "number",
+              "title": "Minimum",
+              "description": "Minimum value used for min-max normalization."
+            },
+            "maximum": {
+              "type": "number",
+              "title": "Maximum",
+              "description": "Maximum value used for min-max normalization."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "mean",
+            "stddev"
+          ],
+          "properties": {
+            "type": {
+              "const": "z-score",
+              "title": "Scaling type",
+              "description": "Z-score standardization `(x - mean) / stddev`."
+            },
+            "mean": {
+              "type": "number",
+              "title": "Mean",
+              "description": "Mean value subtracted during z-score standardization."
+            },
+            "stddev": {
+              "type": "number",
+              "title": "Standard deviation",
+              "description": "Standard deviation divisor used during z-score standardization."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "minimum",
+            "maximum"
+          ],
+          "properties": {
+            "type": {
+              "const": "clip",
+              "title": "Scaling type",
+              "description": "Clamping values to `[minimum, maximum]`."
+            },
+            "minimum": {
+              "type": "number",
+              "title": "Minimum",
+              "description": "Lower clipping bound."
+            },
+            "maximum": {
+              "type": "number",
+              "title": "Maximum",
+              "description": "Upper clipping bound."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "minimum"
+          ],
+          "properties": {
+            "type": {
+              "const": "clip-min",
+              "title": "Scaling type",
+              "description": "Clamping values from below at `minimum`."
+            },
+            "minimum": {
+              "type": "number",
+              "title": "Minimum",
+              "description": "Lower clipping bound."
+            },
+            "maximum": {
+              "type": "number",
+              "title": "Maximum",
+              "description": "Optional upper clipping bound."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "maximum"
+          ],
+          "properties": {
+            "type": {
+              "const": "clip-max",
+              "title": "Scaling type",
+              "description": "Clamping values from above at `maximum`."
+            },
+            "maximum": {
+              "type": "number",
+              "title": "Maximum",
+              "description": "Upper clipping bound."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "offset",
+              "title": "Scaling type",
+              "description": "Additive offset subtraction `x - value`."
+            },
+            "value": {
+              "type": "number",
+              "title": "Offset value",
+              "description": "Offset subtracted from input values."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "scale",
+              "title": "Scaling type",
+              "description": "Multiplicative scale division `x / value`."
+            },
+            "value": {
+              "type": "number",
+              "title": "Scale factor",
+              "description": "Divisor applied to scale input values."
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ValueScalingProcessingExpression"
+        }
+      ]
+    },
+    "ValueScalingProcessingExpression": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "processing",
+              "title": "Scaling type",
+              "description": "Custom value scaling defined by a Processing Extension expression."
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/ProcessingExpression"
+        }
+      ]
+    },
+    "ResizeType": {
+      "oneOf": [
+        {
+          "type": "string",
+          "oneOf": [
+            {
+              "const": "crop",
+              "title": "Crop"
+            },
+            {
+              "const": "pad",
+              "title": "Pad"
+            },
+            {
+              "const": "interpolation-nearest",
+              "title": "Interpolation Nearest"
+            },
+            {
+              "const": "interpolation-linear",
+              "title": "Interpolation Linear"
+            },
+            {
+              "const": "interpolation-cubic",
+              "title": "Interpolation Cubic"
+            },
+            {
+              "const": "interpolation-area",
+              "title": "Interpolation Area"
+            },
+            {
+              "const": "interpolation-lanczos4",
+              "title": "interpolation-lanczos4"
+            },
+            {
+              "const": "interpolation-max",
+              "title": "Interpolation Max"
+            },
+            {
+              "const": "wrap-fill-outliers",
+              "title": "Wrap Fill Outliers"
+            },
+            {
+              "const": "wrap-inverse-map",
+              "title": "Wrap Inverse Map"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Resize Type",
+      "description": "High-level descriptor of the resize method to modify the input dimensions shape. Select an appropriate option or `null` when none applies. Consider using `pre_processing_function` for custom implementations or more complex combinations."
+    },
+    "ClassificationClasses": {
+      "$comment": "Must allow empty array for outputs that provide other predictions than classes.",
+      "oneOf": [
+        {
+          "$ref": "https://stac-extensions.github.io/classification/v1.1.0/schema.json#/definitions/fields/properties/classification:classes"
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        }
+      ]
+    },
+    "ProcessingExpression": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://stac-extensions.github.io/processing/v1.1.0/schema.json#/definitions/fields/properties/processing:expression"
+            },
+            {
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "description": "Optional information about the processing function.",
+                  "title": "Description"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "DataType": {
+      "$ref": "https://stac-extensions.github.io/raster/v1.1.0/schema.json#/definitions/bands/items/properties/data_type"
+    },
+    "HasArtifactType": {
+      "$comment": "Used to check the artifact type property that is required by a Model Asset annotated by 'mlm:model' role.",
+      "type": "object",
+      "required": [
+        "mlm:artifact_type"
+      ],
+      "properties": {
+        "mlm:artifact_type": {
+          "$ref": "#/$defs/mlm:artifact_type"
+        }
+      }
+    },
+    "AssetModelRole": {
+      "$comment": "Used to check the presence of 'mlm:model' role required by a Model Asset.",
+      "type": "object",
+      "required": [
+        "roles"
+      ],
+      "properties": {
+        "roles": {
+          "type": "array",
+          "contains": {
+            "const": "mlm:model"
+          },
+          "minItems": 1,
+          "title": "Purpose",
+          "description": "Specify `mlm:model`. Can include `[\"mlm:weights\", \"mlm:checkpoint\"]` as applicable."
+        }
+      }
+    },
+    "AssetModelRequiredProperties": {
+      "$comment": "Asset containing the model definition must indicate both the 'mlm:model' role and an artifact type.",
+      "required": [
+        "assets"
+      ],
+      "properties": {
+        "assets": {
+          "additionalProperties": {
+            "if": {
+              "$ref": "#/$defs/AssetModelRole"
+            },
+            "then": {
+              "$ref": "#/$defs/HasArtifactType"
+            },
+            "else": {
+              "not": {
+                "$ref": "#/$defs/HasArtifactType"
+              }
+            }
+          }
+        }
+      }
+    },
+    "AssetModelRoleMinimumOneDefinition": {
+      "$comment": "At least one Asset must provide the model definition indicated by the 'mlm:model' role.",
+      "required": [
+        "assets"
+      ],
+      "anyOf": [
+        {
+          "properties": {
+            "assets": {
+              "additionalProperties": {
+                "$ref": "#/$defs/AssetModelRole"
+              }
+            }
+          }
+        },
+        {
+          "not": {
+            "properties": {
+              "assets": {
+                "additionalProperties": {
+                  "properties": {
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "not": {
+                          "const": "mlm:model"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AssetCodeRoleWithEntrypoint": {
+      "$comment": "Used to check the presence of 'code' role if an entrypoint is provided in an Asset.",
+      "properties": {
+        "assets": {
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "required": [
+                  "mlm:entrypoint",
+                  "roles"
+                ],
+                "properties": {
+                  "mlm:entrypoint": {
+                    "$ref": "#/$defs/mlm:entrypoint"
+                  },
+                  "roles": {
+                    "type": "array",
+                    "contains": {
+                      "const": "code"
+                    },
+                    "minItems": 1,
+                    "title": "Roles",
+                    "description": "Asset roles; must include `code` when `mlm:entrypoint` is provided."
+                  }
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "mlm:entrypoint"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "ModelBandsVariables": {
+      "description": "List of bands or variables (if any) that compose the input. Band and/or variable order represents the index position within the input. If both bands and variables are provided, their order should be distinguished using corresponding names in 'dim_order'.",
+      "$comment": "No 'minItems' here to support model inputs not using any band (other data source).",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "description": "Implied name of the band or variable with the name directly provided with no further properties.",
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Explicitly named band or variable with optional derived expression to obtain it.",
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Name",
+                "description": "Name of the referenced band or data variable."
+              },
+              "format": {
+                "description": "Format to interpret the specified expression used to obtain the band.",
+                "type": "string",
+                "minLength": 1,
+                "title": "Format"
+              },
+              "expression": {
+                "description": "Any representation relevant for the specified 'format'.",
+                "title": "Expression"
+              }
+            },
+            "dependencies": {
+              "format": [
+                "expression"
+              ],
+              "expression": [
+                "format"
+              ]
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
+      "title": "Variables"
+    },
+    "ModelInputBandsDimensionRef": {
+      "$comment": "This definition ensures that, if an MLM input 'bands' is provided with at least one entry, the corresponding 'bands' dimension is defined in 'dim_order'. Otherwise, 'bands' must be omitted or empty.",
+      "if": {
+        "required": [
+          "bands"
+        ],
+        "properties": {
+          "bands": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "$comment": "The 'bands' dimension is required if bands were indicated.",
+        "properties": {
+          "input": {
+            "properties": {
+              "dim_order": {
+                "type": "array",
+                "contains": {
+                  "const": "bands"
+                },
+                "title": "Dim Order",
+                "description": "Order of the `shape` dimensions by name."
+              }
+            },
+            "title": "Input",
+            "description": "The N-dimensional array definition that describes the shape, dimension ordering, and data type."
+          }
+        }
+      },
+      "else": {
+        "$comment": "The 'bands' dimension is forbidden since none are indicated.",
+        "properties": {
+          "input": {
+            "properties": {
+              "dim_order": {
+                "not": {
+                  "contains": {
+                    "const": "bands"
+                  }
+                }
+              }
+            },
+            "title": "Input",
+            "description": "The N-dimensional array definition that describes the shape, dimension ordering, and data type."
+          }
+        }
+      }
+    },
+    "ModelOutputBandsDimensionRef": {
+      "$comment": "This definition ensures that, if an MLM output 'bands' is provided with at least one entry, the corresponding 'bands' dimension is defined in 'dim_order'. Otherwise, 'bands' must be omitted or empty.",
+      "if": {
+        "required": [
+          "bands"
+        ],
+        "properties": {
+          "bands": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "$comment": "The 'bands' dimension is required if bands were indicated.",
+        "properties": {
+          "result": {
+            "properties": {
+              "dim_order": {
+                "type": "array",
+                "contains": {
+                  "const": "bands"
+                },
+                "title": "Dim Order",
+                "description": "Order of the `shape` dimensions by name for the result array."
+              }
+            },
+            "title": "Result",
+            "description": "The structure that describes the resulting output arrays/tensors from one model head."
+          }
+        }
+      },
+      "else": {
+        "$comment": "The 'bands' dimension is forbidden since none are indicated.",
+        "properties": {
+          "result": {
+            "properties": {
+              "dim_order": {
+                "not": {
+                  "contains": {
+                    "const": "bands"
+                  }
+                }
+              }
+            },
+            "title": "Result",
+            "description": "The structure that describes the resulting output arrays/tensors from one model head."
+          }
+        }
+      }
+    },
+    "ModelInputVariablesDimensionRef": {
+      "$comment": "This definition ensures that, if an MLM input 'variables' is provided with at least one entry, the corresponding 'variables' dimension is defined in 'dim_order'. Otherwise, 'variables' must be omitted or empty.",
+      "if": {
+        "required": [
+          "variables"
+        ],
+        "properties": {
+          "variables": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "$comment": "The 'variables' dimension is required if bands were indicated.",
+        "properties": {
+          "input": {
+            "properties": {
+              "dim_order": {
+                "type": "array",
+                "contains": {
+                  "const": "variables"
+                },
+                "title": "Dim Order",
+                "description": "Order of the `shape` dimensions by name."
+              }
+            },
+            "title": "Input",
+            "description": "The N-dimensional array definition that describes the shape, dimension ordering, and data type."
+          }
+        }
+      },
+      "else": {
+        "$comment": "The 'variables' dimension is forbidden since none are indicated.",
+        "properties": {
+          "input": {
+            "properties": {
+              "dim_order": {
+                "not": {
+                  "contains": {
+                    "const": "variables"
+                  }
+                }
+              }
+            },
+            "title": "Input",
+            "description": "The N-dimensional array definition that describes the shape, dimension ordering, and data type."
+          }
+        }
+      }
+    },
+    "ModelOutputVariablesDimensionRef": {
+      "$comment": "This definition ensures that, if an MLM output 'variables' is provided with at least one entry, the corresponding 'variables' dimension is defined in 'dim_order'. Otherwise, 'variables' must be omitted or empty.",
+      "if": {
+        "required": [
+          "variables"
+        ],
+        "properties": {
+          "variables": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "$comment": "The 'variables' dimension is required if bands were indicated.",
+        "properties": {
+          "result": {
+            "properties": {
+              "dim_order": {
+                "type": "array",
+                "contains": {
+                  "const": "variables"
+                },
+                "title": "Dim Order",
+                "description": "Order of the `shape` dimensions by name for the result array."
+              }
+            },
+            "title": "Result",
+            "description": "The structure that describes the resulting output arrays/tensors from one model head."
+          }
+        }
+      },
+      "else": {
+        "$comment": "The 'variables' dimension is forbidden since none are indicated.",
+        "properties": {
+          "result": {
+            "properties": {
+              "dim_order": {
+                "not": {
+                  "contains": {
+                    "const": "variables"
+                  }
+                }
+              }
+            },
+            "title": "Result",
+            "description": "The structure that describes the resulting output arrays/tensors from one model head."
+          }
+        }
+      }
+    },
+    "AnyBandInputRef": {
+      "type": "object",
+      "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Item field named 'properties'.",
+      "properties": {
+        "properties": {
+          "type": "object",
+          "required": [
+            "mlm:input"
+          ],
+          "$comment": "This is the JSON-object 'properties' definition for the MLM input with bands listing referring to at least one band name.",
+          "properties": {
+            "mlm:input": {
+              "type": "array",
+              "$comment": "Below 'minItems' ensures that band check does not fail for explicitly empty 'mlm:input'.",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "bands"
+                ],
+                "$comment": "This is the 'Model Input Object' properties.",
+                "properties": {
+                  "bands": {
+                    "type": "array",
+                    "minItems": 1,
+                    "title": "Bands",
+                    "description": "If applicable, the raster band references used to train, fine-tune or perform inference with the model, which may be all or a subset of Band Object. If none applies for the input, use an empty array or omit the field entirely."
+                  }
+                }
+              },
+              "title": "Input",
+              "description": "Describes the transformation between the EO data and the model input."
+            }
+          }
+        }
+      }
+    },
+    "AnyBandOutputRef": {
+      "type": "object",
+      "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Item field named 'properties'.",
+      "properties": {
+        "properties": {
+          "type": "object",
+          "required": [
+            "mlm:output"
+          ],
+          "$comment": "This is the JSON-object 'properties' definition for the MLM output with bands listing referring to at least one band name.",
+          "properties": {
+            "mlm:output": {
+              "type": "array",
+              "$comment": "Below 'minItems' ensures that band check does not fail for explicitly empty 'mlm:output'.",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "bands"
+                ],
+                "$comment": "This is the 'Model Output Object' properties.",
+                "properties": {
+                  "bands": {
+                    "type": "array",
+                    "minItems": 1,
+                    "title": "Bands",
+                    "description": "If applicable, raster band references produced by the model, which may be all or a subset of Band Object. Can be omitted or set explicitly to an empty array if none applies."
+                  }
+                }
+              },
+              "title": "Output",
+              "description": "Describes each model output and how to interpret it."
+            }
+          }
+        }
+      }
+    },
+    "AnyBandsRef": {
+      "$comment": "This definition ensures that, if at least 1 named MLM input or output 'bands' is provided, at least 1 of the supported references from EO, Raster or STAC Core 1.1 are provided as well. Otherwise, 'bands' must be explicitly empty.",
+      "if": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/AnyBandInputRef"
+          },
+          {
+            "$ref": "#/$defs/AnyBandOutputRef"
+          }
+        ]
+      },
+      "then": {
+        "$comment": "Need at least one 'bands' definition, but multiple are allowed.",
+        "anyOf": [
+          {
+            "$comment": "Bands described by raster extension.",
+            "allOf": [
+              {
+                "$ref": "#/$defs/stac_extensions_raster"
+              },
+              {
+                "$ref": "#/$defs/stac_extensions_raster_bands_asset"
+              }
+            ]
+          },
+          {
+            "$comment": "Bands described by eo extension.",
+            "allOf": [
+              {
+                "$ref": "#/$defs/stac_extensions_eo"
+              },
+              {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/stac_extensions_eo_bands_item"
+                  },
+                  {
+                    "$ref": "#/$defs/stac_extensions_eo_bands_asset"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "$comment": "Bands described by STAC Core 1.1.",
+            "allOf": [
+              {
+                "$ref": "#/$defs/stac_version_1.1"
+              },
+              {
+                "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Item field named 'properties'.",
+                "properties": {
+                  "properties": {
+                    "required": [
+                      "bands"
+                    ],
+                    "$comment": "This is the JSON-object 'properties' definition for the STAC Core 'bands' field defined by [https://github.com/radiantearth/stac-spec/blob/bands/item-spec/common-metadata.md#bands].",
+                    "properties": {
+                      "bands": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "else": {
+        "$comment": "Case where no 'bands' (empty list) are referenced in the MLM input. Because models can use a mixture of inputs with/without bands, we cannot enforce eo/raster/stac bands references to be omitted. If bands are provided in the 'mlm:model', it will simply be an odd case if none are used in any 'mlm:input' bands."
+      }
+    },
+    "AnyVariablesInputRef": {
+      "type": "object",
+      "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Item field named 'properties'.",
+      "properties": {
+        "properties": {
+          "type": "object",
+          "required": [
+            "mlm:input"
+          ],
+          "$comment": "This is the JSON-object 'properties' definition for the MLM input with variables listing referring to at least one variable name.",
+          "properties": {
+            "mlm:input": {
+              "type": "array",
+              "$comment": "Below 'minItems' ensures that band check does not fail for explicitly empty 'mlm:input'.",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "variables"
+                ],
+                "$comment": "This is the 'Model Input Object' properties.",
+                "properties": {
+                  "variables": {
+                    "type": "array",
+                    "minItems": 1,
+                    "title": "Variables",
+                    "description": "If applicable, the data variable references used to train, fine-tune or perform inference with the model, which may be all or a subset of Data Variables. If none applies for the input, use an empty array or omit the field entirely."
+                  }
+                }
+              },
+              "title": "Input",
+              "description": "Describes the transformation between the EO data and the model input."
+            }
+          }
+        }
+      }
+    },
+    "AnyVariablesOutputRef": {
+      "type": "object",
+      "$comment": "This is the JSON-object 'properties' definition, which describes the STAC-Item field named 'properties'.",
+      "properties": {
+        "properties": {
+          "type": "object",
+          "required": [
+            "mlm:output"
+          ],
+          "$comment": "This is the JSON-object 'properties' definition for the MLM output with variables listing referring to at least one variable name.",
+          "properties": {
+            "mlm:output": {
+              "type": "array",
+              "$comment": "Below 'minItems' ensures that band check does not fail for explicitly empty 'mlm:output'.",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "variables"
+                ],
+                "$comment": "This is the 'Model Output Object' properties.",
+                "properties": {
+                  "variables": {
+                    "type": "array",
+                    "minItems": 1,
+                    "title": "Variables",
+                    "description": "If applicable, data variable references produced by the model, which may be all or a subset of Data Variables. Can be omitted or set explicitly to an empty array if none applies."
+                  }
+                }
+              },
+              "title": "Output",
+              "description": "Describes each model output and how to interpret it."
+            }
+          }
+        }
+      }
+    },
+    "AnyVariablesRef": {
+      "$comment": "This definition ensures that, if at least 1 named MLM input or output 'variables' is provided, at least 1 of the supported references from STAC datacube is provided as well. Otherwise, 'variables' must be explicitly empty.",
+      "if": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/AnyVariablesInputRef"
+          },
+          {
+            "$ref": "#/$defs/AnyVariablesOutputRef"
+          }
+        ]
+      },
+      "then": {
+        "$comment": "Need at least one 'variables' definition, but multiple are allowed (although for now, only 'datacube' is defined).",
+        "anyOf": [
+          {
+            "$comment": "Variables described by datacube extension.",
+            "allOf": [
+              {
+                "$ref": "#/$defs/stac_extensions_datacube_variables"
+              },
+              {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/stac_extensions_datacube_variables_item"
+                  },
+                  {
+                    "$ref": "#/$defs/stac_extensions_datacube_variables_asset"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "else": {
+        "$comment": "Case where no 'variables' (empty list) are referenced in the MLM input. Because models can use a mixture of inputs with/without variables, we cannot enforce their references to be omitted. If variables are provided in the 'mlm:model', it will simply be an odd case if none are used in any 'mlm:input' variables."
+      }
+    }
+  }
+}

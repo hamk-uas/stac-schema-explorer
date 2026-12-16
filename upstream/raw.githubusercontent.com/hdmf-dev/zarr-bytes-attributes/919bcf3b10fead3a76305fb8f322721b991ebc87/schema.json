@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bytes Attributes Convention",
+  "description": "Schema for the Bytes Attributes Zarr convention. The convention defines how values are encoded and has no properties of its own, so the schema checks that the convention is registered and that every encoded bytes value holds canonical base64.",
+  "type": "object",
+  "properties": {
+    "zarr_format": {
+      "type": "integer",
+      "description": "Zarr format version"
+    },
+    "node_type": {
+      "type": "string",
+      "enum": ["array", "group"],
+      "description": "Type of Zarr node"
+    },
+    "attributes": {
+      "type": "object",
+      "description": "Zarr attributes, in which bytes values are encoded as base64 strings",
+      "properties": {
+        "zarr_conventions": {
+          "type": "array",
+          "description": "Array of convention metadata objects",
+          "contains": {
+            "$ref": "#/$defs/conventionMetadata"
+          }
+        }
+      },
+      "required": ["zarr_conventions"],
+      "additionalProperties": {
+        "$ref": "#/$defs/encodedValue"
+      }
+    }
+  },
+  "required": ["zarr_format", "node_type", "attributes"],
+  "additionalProperties": true,
+  "$defs": {
+    "conventionMetadata": {
+      "type": "object",
+      "description": "Bytes Attributes convention metadata object for use in the zarr_conventions array",
+      "properties": {
+        "uuid": {
+          "type": "string",
+          "const": "2de6770a-9c00-4432-9e84-dd9e1dfed441",
+          "description": "UUID that identifies the convention"
+        },
+        "schema_url": {
+          "type": "string",
+          "description": "URL of the JSON Schema for the convention"
+        },
+        "spec_url": {
+          "type": "string",
+          "description": "URL of the document that describes the convention"
+        },
+        "name": {
+          "type": "string",
+          "const": "bytes-attributes",
+          "description": "Human-readable name of the convention"
+        },
+        "description": {
+          "type": "string",
+          "description": "Brief description of the convention"
+        }
+      },
+      "required": ["uuid"],
+      "additionalProperties": false
+    },
+    "encodedValue": {
+      "description": "An attribute value. A string that begins with base64: and no _str_ prefix is an encoded bytes value, and must hold canonical base64 in the standard alphabet with padding",
+      "anyOf": [
+        {
+          "type": "string",
+          "not": {
+            "pattern": "^base64:"
+          }
+        },
+        {
+          "type": "string",
+          "pattern": "^base64:(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/][AQgw]==|[A-Za-z0-9+/]{2}[AEIMQUYcgkosw048]=)?$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/encodedValue"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/encodedValue"
+          }
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

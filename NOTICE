@@ -12,10 +12,13 @@ Third-party schemas and documentation notices:
   https://github.com/cs-si/eopf-stac-extension), field titles from
   stac-utils/stac-fields (https://github.com/stac-utils/stac-fields), and Zarr
   convention schemas and READMEs (https://github.com/zarr-conventions,
-  https://github.com/R-CF, https://github.com/clbarnes), used under their
-  respective open-source licenses (Apache License 2.0 unless otherwise noted by
-  the upstream repository). Enriched copies under schemas/ add titles,
-  descriptions, and titled constant lists without changing validation semantics.
+  https://github.com/R-CF, https://github.com/hdmf-dev,
+  https://github.com/christophenoel, https://github.com/BioImageTools,
+  https://github.com/geo-embeddings, https://github.com/ucam-eo,
+  https://github.com/clbarnes), used under their respective open-source
+  licenses (Apache License 2.0 unless otherwise noted by the upstream
+  repository). Enriched copies under schemas/ add titles, descriptions, and
+  titled constant lists without changing validation semantics.
 
 - CF attribute descriptions in the authored CF metadata schema are adapted from
   the Climate and Forecast (CF) Metadata Conventions v1.13 Appendices A and F

@@ -7,7 +7,7 @@
       "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/zarr/v3/schema.json",
       "specification": "https://zarr-specs.readthedocs.io/en/latest/v3/core/index.html",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "latest": "v3.1.0",
         "source": "https://github.com/zarr-developers/zarr-specs/tags",
         "note": "Latest release of the Zarr specifications; the node metadata of format 3 is described by its core specification."
@@ -29,7 +29,7 @@
       "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/zarr/v2/schema.json",
       "specification": "https://zarr-specs.readthedocs.io/en/latest/v2/v2.0.html",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "source": "https://zarr-specs.readthedocs.io/en/latest/v2/v2.0.html",
         "note": "Zarr format 2 is superseded by format 3 and no longer changes."
       },
@@ -50,8 +50,9 @@
       "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/netcdf/v0.1.0/schema.json",
       "specification": "https://docs.unidata.ucar.edu/netcdf-c/current/",
       "checked": {
-        "date": "2026-10-30",
-        "source": "https://docs.unidata.ucar.edu/netcdf-c/current/"
+        "date": "2026-12-16",
+        "latest": "v4.9.3",
+        "source": "https://github.com/Unidata/netcdf-c/tags"
       },
       "description": "Self-describing files of named dimensions, variables and attributes; netCDF-4 is stored in HDF5.",
       "mediaTypes": [
@@ -70,7 +71,7 @@
       "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/tiff/v0.1.0/schema.json",
       "specification": "https://www.itu.int/itudoc/itu-t/com16/tiff-fx/docs/tiff6.pdf",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "latest": "6.0",
         "source": "https://www.itu.int/itudoc/itu-t/com16/tiff-fx/docs/tiff6.pdf",
         "note": "TIFF 6.0 (1992) is the latest revision of the TIFF specification."
@@ -101,7 +102,7 @@
       "specification": "https://github.com/zarr-conventions/proj",
       "maturity": "Pilot",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "latest": "v0.1",
         "source": "https://github.com/zarr-conventions/proj"
       },
@@ -131,7 +132,7 @@
       "specification": "https://github.com/zarr-conventions/spatial",
       "maturity": "Pilot",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "latest": "v0.1",
         "source": "https://github.com/zarr-conventions/spatial"
       },
@@ -161,7 +162,7 @@
       "specification": "https://github.com/zarr-conventions/multiscales",
       "maturity": "Pilot",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "latest": "v0.1",
         "source": "https://github.com/zarr-conventions/multiscales"
       },
@@ -191,7 +192,7 @@
       "specification": "https://github.com/zarr-conventions/stac",
       "maturity": "Proposal",
       "checked": {
-        "date": "2026-11-27",
+        "date": "2026-12-16",
         "latest": "v0.1",
         "source": "https://github.com/zarr-conventions/stac"
       },
@@ -220,23 +221,21 @@
       "specification": "https://github.com/zarr-conventions/nz",
       "maturity": "Proposal",
       "checked": {
-        "date": "2026-11-03",
-        "latest": "v1-draft",
-        "source": "https://github.com/zarr-conventions/nz",
-        "note": "NZ-1.0 has no release yet: the v1 tag its README and schema name is not published, and the only tag, v1-proposed, is an earlier draft named NZUG-1.0. The schema is pinned to commit 7c923cf of main."
+        "date": "2026-12-16",
+        "latest": "v0.1",
+        "source": "https://github.com/zarr-conventions/nz/releases/tag/v0.1"
       },
       "declaration": {
         "zarrConventions": {
           "uuid": "d0a980b5-c644-4dcc-85a1-283799a58f40"
         },
-        "conventionsAttribute": "^NZ-(?<version>[0-9]+(?:\\.[0-9]+)*)$"
+        "conventionsAttribute": "^[Nn][Zz]-(?<version>[0-9]+(?:\\.[0-9]+)*)$"
       },
       "versions": [
         {
-          "version": "v1-draft",
-          "schema": "https://raw.githubusercontent.com/zarr-conventions/nz/7c923cf7b5467c1a873ca93c9223bf08d60efc07/schema.json",
-          "declaredSchema": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v1/schema.json",
-          "specification": "https://github.com/zarr-conventions/nz/blob/7c923cf7b5467c1a873ca93c9223bf08d60efc07/README.md"
+          "version": "v0.1",
+          "schema": "https://raw.githubusercontent.com/zarr-conventions/nz/refs/tags/v0.1/schema.json",
+          "specification": "https://github.com/zarr-conventions/nz/blob/v0.1/README.md"
         }
       ]
     },
@@ -253,7 +252,7 @@
       "specification": "https://github.com/R-CF/zarr_conventions_cs",
       "maturity": "Pilot",
       "checked": {
-        "date": "2026-11-27",
+        "date": "2026-12-16",
         "latest": "main-c131620",
         "source": "https://github.com/R-CF/zarr_conventions_cs",
         "note": "No tags or releases: pinned to commit c131620 of main. References released tags of ref (v2.0.0), geolocation (v1.1.0), proj (v0.1) and units-of-measure (v1)."
@@ -285,7 +284,7 @@
       "specification": "https://github.com/R-CF/zarr_convention_geolocation",
       "maturity": "Pilot",
       "checked": {
-        "date": "2026-11-27",
+        "date": "2026-12-16",
         "latest": "v2.0.0",
         "source": "https://github.com/R-CF/zarr_convention_geolocation"
       },
@@ -320,7 +319,7 @@
       "specification": "https://github.com/R-CF/zarr_convention_ref",
       "maturity": "Pilot",
       "checked": {
-        "date": "2026-11-03",
+        "date": "2026-12-16",
         "latest": "v2.0.0",
         "source": "https://github.com/R-CF/zarr_convention_ref"
       },
@@ -338,6 +337,352 @@
       ]
     },
     {
+      "id": "links-references",
+      "kind": "zarr-convention",
+      "title": "links-references",
+      "formats": [
+        "zarr-v3",
+        "zarr-v2"
+      ],
+      "description": "Links in groups to nodes of the same or another store (composing ref), and arrays whose elements or struct fields hold relative object references.",
+      "authored": false,
+      "specification": "https://github.com/hdmf-dev/zarr-links-references",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "v1-draft",
+        "source": "https://github.com/hdmf-dev/zarr-links-references",
+        "note": "v1 has not been tagged yet (v0-hdmf-zarr-0.14 documents an earlier legacy layout): pinned to commit e483353 of main."
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "93624424-4c95-4eda-b86a-f1880206739f"
+        }
+      },
+      "versions": [
+        {
+          "version": "v1-draft",
+          "schema": "https://raw.githubusercontent.com/hdmf-dev/zarr-links-references/e483353b6f4cf34f1e606503be3f381f1295db0f/schema.json",
+          "declaredSchema": "https://raw.githubusercontent.com/hdmf-dev/zarr-links-references/refs/tags/v1/schema.json",
+          "specification": "https://github.com/hdmf-dev/zarr-links-references/blob/e483353b6f4cf34f1e606503be3f381f1295db0f/README.md"
+        }
+      ]
+    },
+    {
+      "id": "coords",
+      "kind": "zarr-convention",
+      "title": "coords",
+      "formats": [
+        "zarr-v3",
+        "zarr-v2"
+      ],
+      "description": "Index-to-coordinate mapping: associates dimensions with coordinate arrays at Zarr-relative paths, inline value vectors, regular intervals, or another convention.",
+      "authored": false,
+      "specification": "https://github.com/christophenoel/zarr-coords",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "v0.1",
+        "source": "https://github.com/christophenoel/zarr-coords",
+        "note": "Tagged v0.1 at christophenoel/zarr-coords; its schema declares zarr-conventions/coords refs/tags/v1."
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "6ca4454a-658a-4348-a667-b39ced0e58cb"
+        }
+      },
+      "versions": [
+        {
+          "version": "v0.1",
+          "schema": "https://raw.githubusercontent.com/christophenoel/zarr-coords/refs/tags/v0.1/schema.json",
+          "declaredSchema": "https://raw.githubusercontent.com/zarr-conventions/coords/refs/tags/v1/schema.json",
+          "specification": "https://github.com/christophenoel/zarr-coords/blob/v0.1/README.md"
+        }
+      ]
+    },
+    {
+      "id": "provenance",
+      "kind": "zarr-convention",
+      "title": "provenance",
+      "formats": [
+        "zarr-v3",
+        "zarr-v2"
+      ],
+      "description": "Processing steps that produced or modified a node: software, parameters, environment, and input/output data references inside or outside the store.",
+      "authored": false,
+      "specification": "https://github.com/BioImageTools/zarr-convention-provenance",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "v0.2.0",
+        "source": "https://github.com/BioImageTools/zarr-convention-provenance"
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "0d4ef942-0f74-4187-ae72-016ddf083fe1"
+        }
+      },
+      "versions": [
+        {
+          "version": "v0.2.0",
+          "schema": "https://raw.githubusercontent.com/BioImageTools/zarr-convention-provenance/refs/tags/v0.2.0/schema.json",
+          "specification": "https://github.com/BioImageTools/zarr-convention-provenance/blob/v0.2.0/README.md"
+        }
+      ]
+    },
+    {
+      "id": "geoemb",
+      "kind": "zarr-convention",
+      "title": "geoemb",
+      "formats": [
+        "zarr-v3",
+        "zarr-v2"
+      ],
+      "description": "Geospatial foundation-model embeddings: encoder model, source data, chip layout, and quantization (linear, per-pixel scale array, product quantization codebook, binary).",
+      "authored": false,
+      "specification": "https://github.com/geo-embeddings/embeddings-zarr-convention",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "v1-draft",
+        "source": "https://github.com/geo-embeddings/embeddings-zarr-convention",
+        "note": "v1 has not been tagged yet: pinned to commit 0655212 of main."
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "61c12cc5-0e28-4056-999a-480cf3fb7e4c"
+        }
+      },
+      "versions": [
+        {
+          "version": "v1-draft",
+          "schema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/0655212938f36351245dbd3e5e8868f811d43663/schema.json",
+          "declaredSchema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/refs/tags/v1/schema.json",
+          "specification": "https://github.com/geo-embeddings/embeddings-zarr-convention/blob/0655212938f36351245dbd3e5e8868f811d43663/README.md"
+        }
+      ]
+    },
+    {
+      "id": "tessera",
+      "kind": "zarr-convention",
+      "title": "tessera",
+      "formats": [
+        "zarr-v3",
+        "zarr-v2"
+      ],
+      "description": "TESSERA geospatial embedding stores: UTM-zone groups of int8 embeddings with companion float32 per-pixel dequantisation scale arrays and optional previews.",
+      "authored": false,
+      "specification": "https://github.com/ucam-eo/zarr-convention-tessera",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "v1-draft",
+        "source": "https://github.com/ucam-eo/zarr-convention-tessera",
+        "note": "v1 has not been tagged yet: pinned to commit 6ae8658 of main."
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "e7f90d5f-019e-4a38-802f-9fa695e26c71"
+        }
+      },
+      "versions": [
+        {
+          "version": "v1-draft",
+          "schema": "https://raw.githubusercontent.com/ucam-eo/zarr-convention-tessera/6ae865802457e3b6d94b3c5f2ea2755ebbec0333/schema.json",
+          "declaredSchema": "https://raw.githubusercontent.com/ucam-eo/zarr-convention-tessera/refs/tags/v1/schema.json",
+          "specification": "https://github.com/ucam-eo/zarr-convention-tessera/blob/6ae865802457e3b6d94b3c5f2ea2755ebbec0333/README.md"
+        }
+      ]
+    },
+    {
+      "id": "lan",
+      "kind": "zarr-convention",
+      "title": "lan",
+      "formats": [
+        "zarr-v3",
+        "zarr-v2"
+      ],
+      "description": "Multilingual natural-language attribute values in Zarr, encoding ISO 19115-1 PT_Locale and PT_FreeText.",
+      "authored": false,
+      "specification": "https://github.com/R-CF/zarr_convention_lan",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "v1.0.0",
+        "source": "https://github.com/R-CF/zarr_convention_lan"
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "6df0d0c6-c26e-4580-94e9-7c6adff481a4"
+        }
+      },
+      "versions": [
+        {
+          "version": "v1.0.0",
+          "schema": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json",
+          "specification": "https://github.com/R-CF/zarr_convention_lan/blob/v1.0.0/README.md"
+        }
+      ]
+    },
+    {
+      "id": "bytes-attributes",
+      "kind": "zarr-convention",
+      "title": "bytes-attributes",
+      "formats": [
+        "zarr-v3",
+        "zarr-v2"
+      ],
+      "description": "Canonical base64:-prefixed encoding (with _str_ escaping) for raw binary blobs inside Zarr JSON attributes.",
+      "authored": false,
+      "specification": "https://github.com/hdmf-dev/zarr-bytes-attributes",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "v1-draft",
+        "source": "https://github.com/hdmf-dev/zarr-bytes-attributes",
+        "note": "v1 has not been tagged yet: pinned to commit 919bcf3 of main."
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "2de6770a-9c00-4432-9e84-dd9e1dfed441"
+        }
+      },
+      "versions": [
+        {
+          "version": "v1-draft",
+          "schema": "https://raw.githubusercontent.com/hdmf-dev/zarr-bytes-attributes/919bcf3b10fead3a76305fb8f322721b991ebc87/schema.json",
+          "declaredSchema": "https://raw.githubusercontent.com/hdmf-dev/zarr-bytes-attributes/refs/tags/v1/schema.json",
+          "specification": "https://github.com/hdmf-dev/zarr-bytes-attributes/blob/919bcf3b10fead3a76305fb8f322721b991ebc87/README.md"
+        }
+      ]
+    },
+    {
+      "id": "non-finite-attributes",
+      "kind": "zarr-convention",
+      "title": "non-finite-attributes",
+      "formats": [
+        "zarr-v3",
+        "zarr-v2"
+      ],
+      "description": "Reversible string encoding (\"NaN\", \"Infinity\", \"-Infinity\" with _str_ escaping) for non-finite numbers inside Zarr JSON attributes.",
+      "authored": false,
+      "specification": "https://github.com/hdmf-dev/zarr-non-finite-attributes",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "v1-draft",
+        "source": "https://github.com/hdmf-dev/zarr-non-finite-attributes",
+        "note": "v1 has not been tagged yet: pinned to commit 486af96 of main."
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "2adc9aac-d676-4e93-8feb-903b6ae9e08a"
+        }
+      },
+      "versions": [
+        {
+          "version": "v1-draft",
+          "schema": "https://raw.githubusercontent.com/hdmf-dev/zarr-non-finite-attributes/486af96bd06426758423d8a10ab909acb5a5d34e/schema.json",
+          "declaredSchema": "https://raw.githubusercontent.com/hdmf-dev/zarr-non-finite-attributes/refs/tags/v1/schema.json",
+          "specification": "https://github.com/hdmf-dev/zarr-non-finite-attributes/blob/486af96bd06426758423d8a10ab909acb5a5d34e/README.md"
+        }
+      ]
+    },
+    {
+      "id": "inline-array",
+      "kind": "zarr-convention",
+      "title": "inline-array",
+      "formats": [
+        "zarr-v3",
+        "zarr-v2"
+      ],
+      "description": "Small typed N-dimensional arrays embedded inline inside Zarr JSON attributes (values, data_type, shape, dimension_names) to avoid extra storage objects.",
+      "authored": true,
+      "specification": "https://github.com/clbarnes/zarr-convention-inline-array",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "v1-draft",
+        "source": "https://github.com/clbarnes/zarr-convention-inline-array",
+        "note": "Authored node-level schema: upstream's schema.json validates a bare inline-array value rather than a Zarr node, and v1 has not been tagged yet."
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "551e1edc-9717-4795-b149-5b855b00648c"
+        }
+      },
+      "versions": [
+        {
+          "version": "v1-draft",
+          "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/inline-array/v1-draft/schema.json",
+          "declaredSchema": "https://raw.githubusercontent.com/clbarnes/zarr-convention-inline-array/refs/tags/v1/schema.json",
+          "specification": "https://github.com/clbarnes/zarr-convention-inline-array/blob/48d88509befa94c5e3b9f9e7a72876b2999db2a8/README.md"
+        }
+      ]
+    },
+    {
+      "id": "missing-value",
+      "kind": "zarr-convention",
+      "title": "missing_value",
+      "formats": [
+        "zarr-v3",
+        "zarr-v2"
+      ],
+      "description": "Domain-agnostic missing/invalid value sentinel for Zarr arrays, distinct from uninitialized chunk fill_value.",
+      "authored": true,
+      "specification": "https://github.com/zarr-conventions/missing_value",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "v0.1.0",
+        "source": "https://github.com/zarr-conventions/missing_value",
+        "note": "Authored node-level schema: upstream's v0.1.0 schema predates the zarr_conventions array specification and keys metadata directly under its UUID."
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "78691ef5-ff17-4c55-98ca-a57f0e9d50bd"
+        }
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/missing-value/v0.1.0/schema.json",
+          "declaredSchema": "https://raw.githubusercontent.com/zarr-experimental/missing_value/refs/tags/v0.1.0/schema.json",
+          "specification": "https://github.com/zarr-conventions/missing_value/blob/v0.1.0/README.md"
+        }
+      ]
+    },
+    {
+      "id": "seamless",
+      "kind": "zarr-convention",
+      "title": "seamless",
+      "formats": [
+        "zarr-v3"
+      ],
+      "description": "Groups exposing differently chunked copies of the same logical array so readers can route queries to the optimal chunk layout at runtime.",
+      "authored": true,
+      "specification": "https://github.com/zarr-conventions/seamless-arrays",
+      "maturity": "Proposal",
+      "checked": {
+        "date": "2026-12-16",
+        "source": "https://github.com/zarr-conventions/seamless-arrays",
+        "note": "Authored node-level schema from the README specification (stated maturity \"Experimental\"): upstream's schema.json is an unedited template placeholder."
+      },
+      "declaration": {
+        "zarrConventions": {
+          "uuid": "e23446a2-470b-4cc5-a7bd-74ce8c3e77da"
+        }
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/seamless/v0.1.0/schema.json",
+          "declaredSchema": "https://raw.githubusercontent.com/zarr-conventions/seamless/refs/tags/v0.1.0/schema.json",
+          "specification": "https://github.com/zarr-conventions/seamless-arrays/blob/6dc89680234aba263bd33ea57178dc6e0733e95a/README.md"
+        }
+      ]
+    },
+    {
       "id": "license",
       "kind": "zarr-convention",
       "title": "license",
@@ -350,7 +695,7 @@
       "specification": "https://github.com/clbarnes/zarr-convention-license",
       "maturity": "Proposal",
       "checked": {
-        "date": "2026-11-27",
+        "date": "2026-12-16",
         "latest": "v1",
         "source": "https://github.com/clbarnes/zarr-convention-license"
       },
@@ -380,7 +725,7 @@
       "specification": "https://github.com/clbarnes/zarr-convention-uom",
       "maturity": "Pilot",
       "checked": {
-        "date": "2026-11-27",
+        "date": "2026-12-16",
         "latest": "v1",
         "source": "https://github.com/clbarnes/zarr-convention-uom"
       },
@@ -410,7 +755,7 @@
       "authored": true,
       "specification": "https://cfconventions.org/",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "latest": "1.13",
         "source": "https://cfconventions.org/conventions.html",
         "note": "CF 1.13 was released in December 2025; CF 1.14 is a working draft."
@@ -439,7 +784,7 @@
       "authored": true,
       "specification": "https://wiki.esipfed.org/Attribute_Convention_for_Data_Discovery_1-3",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "latest": "1.3",
         "source": "https://wiki.esipfed.org/Attribute_Convention_for_Data_Discovery"
       },
@@ -466,7 +811,7 @@
       "authored": true,
       "specification": "https://comet-toolkit.github.io/unc_website/",
       "checked": {
-        "date": "2026-11-05",
+        "date": "2026-12-16",
         "latest": "draft-v0.2",
         "source": "https://comet-toolkit.github.io/unc_website/",
         "note": "Draft v0.2 has the same attributes and vocabularies as CF pull request #661 (open), which proposes them as CF chapter 10 \"Uncertainty\" (issue #660); when CF releases it, that CF version will define these attributes. The review may still change them, for instance letting coverage_probability name a variable of probabilities. UNC defines no Conventions token: it is recognised from its attributes. Datasets written to v0.1 are not compatible: v0.1 is recognised from its own attributes (unc_comps, err_corr_1_form; not pdf_shape, which FIDUCEO FCDRs also write). Its schema has the err_corr_<i>_* attributes obsarray 1.1 and the software built on it (punpy, the HYPERNETS processor) write and read; the specification's err_corr_dim<i>_* spelling, which no known software reads, is left out."
@@ -515,7 +860,7 @@
       "authored": true,
       "specification": "https://docs.ogc.org/is/19-008r4/19-008r4.html",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "latest": "1.1",
         "source": "https://docs.ogc.org/is/19-008r4/19-008r4.html",
         "note": "OGC GeoTIFF Standard 1.1."
@@ -558,9 +903,9 @@
       "authored": true,
       "specification": "https://gdal.org/",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "source": "https://gdal.org/en/stable/",
-        "note": "Not versioned on its own: the fields are those of GDAL 3.13.3, the latest release when checked."
+        "note": "Not versioned on its own: the fields are those of GDAL 3.13.4, the latest release when checked."
       },
       "detection": [
         [
@@ -604,9 +949,9 @@
       "authored": true,
       "specification": "https://docs.xarray.dev/en/stable/internals/zarr-encoding-spec.html",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "source": "https://docs.xarray.dev/en/stable/internals/zarr-encoding-spec.html",
-        "note": "Not versioned on its own: the fields are those of xarray 2026.9.0, the latest release when checked."
+        "note": "Not versioned on its own: the fields are those of xarray 2026.12.0, the latest release when checked."
       },
       "detection": [
         [
@@ -633,7 +978,7 @@
       "authored": true,
       "specification": "https://cpm.pages.eopf.copernicus.eu/eopf-cpm/main/",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "source": "https://cpm.pages.eopf.copernicus.eu/eopf-cpm/main/",
         "note": "Not versioned on its own: the attributes of the EOPF Zarr products as documented when checked."
       },
@@ -655,6 +1000,44 @@
         {
           "version": "0.1.0",
           "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/eopf/v0.1.0/schema.json"
+        }
+      ]
+    },
+    {
+      "id": "georvq",
+      "kind": "de-facto",
+      "title": "georvq",
+      "formats": [
+        "zarr-v3"
+      ],
+      "description": "Pyramidal residual-VQ (RVQ) geospatial Zarr stores (georvq-zarr): packed latent tier records alongside external decoder/codebook release references (codec.release), rate rungs and per-decoder error bounds.",
+      "authored": true,
+      "specification": "https://github.com/earth-compress/georvq/blob/main/docs/GEORVQ_ZARR.md",
+      "checked": {
+        "date": "2026-12-16",
+        "latest": "ae-v2.0.0",
+        "source": "https://github.com/earth-compress/georvq/blob/3f026af45414805fcdcf54d6e6a5601eb9f5d55b/georvq/inference/records.py",
+        "note": "georvq-zarr store layout v0.5 (prototype), written alongside Zarr proj and spatial conventions."
+      },
+      "detection": [
+        [
+          "attributes",
+          "georvq"
+        ],
+        [
+          "attributes",
+          "georvq_quality"
+        ],
+        [
+          "attributes",
+          "georvq_asset"
+        ]
+      ],
+      "versions": [
+        {
+          "version": "0.5.0",
+          "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/georvq/v0.5.0/schema.json",
+          "specification": "https://github.com/earth-compress/georvq/blob/3f026af45414805fcdcf54d6e6a5601eb9f5d55b/docs/GEORVQ_ZARR.md"
         }
       ]
     }

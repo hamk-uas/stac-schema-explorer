@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hamk-uas.github.io/stac-schema-explorer/schemas/inline-array/v1-draft/schema.json",
+  "title": "Inline Array Convention",
+  "description": "Zarr node declaring the Inline Array convention (https://github.com/clbarnes/zarr-convention-inline-array), which represents small typed N-dimensional arrays directly as JSON objects inside `attributes` to avoid extra storage objects and round-trips. Upstream's `schema.json` describes a single inline-array object rather than a Zarr node. Unofficial JSON Schema authored by hamk-uas/stac-schema-explorer to document and check metadata embedded in data files; it is not published or endorsed by the maintainers of the format or convention.",
+  "type": "object",
+  "required": [
+    "zarr_format",
+    "node_type",
+    "attributes"
+  ],
+  "properties": {
+    "zarr_format": {
+      "title": "Zarr format",
+      "description": "Zarr format version.",
+      "type": "integer"
+    },
+    "node_type": {
+      "title": "Node type",
+      "description": "Type of Zarr node.",
+      "oneOf": [
+        {
+          "const": "array",
+          "title": "Array"
+        },
+        {
+          "const": "group",
+          "title": "Group"
+        }
+      ]
+    },
+    "attributes": {
+      "title": "Attributes",
+      "description": "Zarr attributes; object entries carrying `values` represent inline Zarr arrays.",
+      "type": "object",
+      "required": [
+        "zarr_conventions"
+      ],
+      "properties": {
+        "zarr_conventions": {
+          "title": "Declared conventions",
+          "description": "Array of convention metadata objects.",
+          "type": "array",
+          "contains": {
+            "$ref": "#/$defs/conventionMetadata"
+          }
+        }
+      },
+      "additionalProperties": {
+        "if": {
+          "type": "object",
+          "required": [
+            "values"
+          ]
+        },
+        "then": {
+          "$ref": "#/$defs/inlineArray"
+        }
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "conventionMetadata": {
+      "title": "Convention metadata",
+      "description": "Inline Array convention metadata object for use in `zarr_conventions`.",
+      "type": "object",
+      "properties": {
+        "schema_url": {
+          "title": "Schema URL",
+          "description": "URL to the JSON Schema definition for this convention.",
+          "type": "string",
+          "const": "https://raw.githubusercontent.com/clbarnes/zarr-convention-inline-array/refs/tags/v1/schema.json"
+        },
+        "spec_url": {
+          "title": "Specification URL",
+          "description": "URL to the full specification document.",
+          "type": "string",
+          "const": "https://github.com/clbarnes/zarr-convention-inline-array/blob/v1/README.md"
+        },
+        "uuid": {
+          "title": "Convention UUID",
+          "description": "UUID that permanently identifies this convention.",
+          "type": "string",
+          "const": "551e1edc-9717-4795-b149-5b855b00648c"
+        },
+        "name": {
+          "title": "Convention name",
+          "description": "Human-readable name of the convention (`inline-array`).",
+          "type": "string",
+          "const": "inline-array"
+        },
+        "description": {
+          "title": "Convention description",
+          "description": "Brief description of the convention.",
+          "type": "string"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "schema_url"
+          ]
+        },
+        {
+          "required": [
+            "spec_url"
+          ]
+        },
+        {
+          "required": [
+            "uuid"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "inlineArray": {
+      "title": "Inline array",
+      "description": "A small Zarr array encoded inline in JSON metadata, with values in row-major (`C`) order.",
+      "type": "object",
+      "required": [
+        "values"
+      ],
+      "properties": {
+        "values": {
+          "title": "Values",
+          "description": "Flattened array elements encoded as Zarr v3 `fill_value` representations in lexicographic (`C` / row-major) order.",
+          "type": "array"
+        },
+        "data_type": {
+          "title": "Data type",
+          "description": "Zarr v3 data type of the elements (defaults to `\"float64\"` when omitted).",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "title": "Data type name",
+                  "description": "Identifier of the Zarr v3 data type.",
+                  "type": "string"
+                },
+                "configuration": {
+                  "title": "Data type configuration",
+                  "description": "Parameters of the extension data type.",
+                  "type": "object"
+                }
+              }
+            }
+          ]
+        },
+        "shape": {
+          "title": "Shape",
+          "description": "Dimensions of the inline array (defaults to `[values.length]`; product must equal `values.length`).",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "dimension_names": {
+          "title": "Dimension names",
+          "description": "Optional dimension labels, as in Zarr v3.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "attributes": {
+          "title": "Inline array attributes",
+          "description": "Optional user attributes of the inline array.",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

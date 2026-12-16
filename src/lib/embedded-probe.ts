@@ -211,12 +211,23 @@ function setAt(node: JsonObject, pointer: string, name: string, value: Json): Js
     return out;
 }
 
-/** The `zarr_conventions` entry a Zarr convention schema requires: the constants of its convention metadata object. */
-function conventionMetadata(store: SchemaStore, url: string): JsonObject | undefined {
-    const definition = store.resolveAt(url, '/$defs/conventionMetadata/properties');
-    if (!isSchema(definition)) return undefined;
-    const out: JsonObject = {};
-    for (const [key, value] of Object.entries(definition)) if (isSchema(value) && 'const' in value) out[key] = value.const as Json;
+/** The `zarr_conventions` entries a Zarr convention schema requires: its own CMO and any composed convention's CMO. */
+function conventionMetadata(store: SchemaStore, url: string): JsonObject[] {
+    const defs = [
+        store.resolveAt(url, '/$defs/conventionMetadata/properties'),
+        store.resolveAt(url, '/$defs/convention_metadata/properties'),
+        store.resolveAt(url, '/definitions/conventionMetadata/properties'),
+        store.resolveAt(url, '/$defs/refConventionMetadata/properties'),
+    ];
+    const out: JsonObject[] = [];
+    for (const definition of defs) {
+        if (!isSchema(definition)) continue;
+        const entry: JsonObject = {};
+        for (const [key, value] of Object.entries(definition)) if (isSchema(value) && 'const' in value) entry[key] = value.const as Json;
+        if (Object.keys(entry).length > 0 && !out.some((existing) => (entry.uuid && existing.uuid === entry.uuid) || JSON.stringify(existing) === JSON.stringify(entry))) {
+            out.push(entry);
+        }
+    }
     return out;
 }
 
@@ -339,44 +350,66 @@ async function probeNode(store: SchemaStore, sampler: Sampler, format: DataForma
             // A container of another format (`attributes` of Zarr and netCDF, `tags` of TIFF) is not where this format keeps fields.
             && (!field.container || ownContainers.has(field.container) || !allContainers.has(field.container)));
         let clean = clone(base);
-        const cmo = format.id.startsWith('zarr') ? conventionMetadata(store, url) : undefined;
-        if (cmo) clean = set(clean, { name: 'zarr_conventions', container: 'attributes', refs: [] }, [cmo]);
+        const cmos = format.id.startsWith('zarr') ? conventionMetadata(store, url) : [];
+        if (cmos.length > 0) clean = set(clean, { name: 'zarr_conventions', container: 'attributes', refs: [] }, cmos);
+        const ownNodeFields = nodeFields(store, url, true);
+        const constrainedTopFields = ownNodeFields.filter((f) => !f.container && !f.path && formatFields.some((ff) => !ff.container && ff.name === f.name));
         let node = clone(clean);
         // Fields are added one by one, each kept unless it adds errors: required companions (spatial:dimensions of an array)
         // are kept whatever their order, and a convention that cannot apply here (multiscales in an array) keeps its errors.
         const failures = (candidate: JsonObject) => [validate, formatValidate].reduce((count, v) => count + (v(candidate) ? 0 : v.errors?.length ?? 1), 0);
         const values = new Map<NodeField, Json>();
         // A field the convention only accepts together with others it then reports missing (UNC's coverage_interval and
-        // coverage_probability, each requiring the other) is added with them, as long as they are its own fields.
-        const withCompanions = (start: JsonObject, field: NodeField, value: Json, before: number): [NodeField, Json][] | undefined => {
+        // coverage_probability, each requiring the other) or with a specific top-level format value (`data_type: "string"` for
+        // object-reference arrays) is added with them, as long as they are its own fields or valid format fields.
+        const withCompanions = (start: JsonObject, field: NodeField, value: Json, before: number): { added: [NodeField, Json][]; topOverrides: [NodeField, Json][] } | undefined => {
             const added: [NodeField, Json][] = [[field, value]];
+            const topOverrides: [NodeField, Json][] = [];
             let trial = set(start, field, value);
             for (let depth = 0; depth < 4; depth++) {
-                if (failures(trial) <= before) return added;
-                const missing = (validate.errors ?? []).filter((e) => e.keyword === 'required' && e.instancePath === location(field))
+                if (failures(trial) <= before) return { added, topOverrides };
+                const errors = validate.errors ?? [];
+                const missing = errors.filter((e) => e.keyword === 'required' && e.instancePath === location(field))
                     .map((e) => fields.find((f) => f.name === (e.params as { missingProperty?: string }).missingProperty && f.container === field.container))
-                    .find((f): f is NodeField => !!f && !values.has(f) && !added.some(([a]) => a === f));
-                const companion = missing ? sample(missing)[0] : undefined;
-                if (!missing || companion === undefined) return undefined;
-                trial = set(trial, missing, companion);
-                added.push([missing, companion]);
+                    .find((f): f is NodeField => !!f && !values.has(f) && !added.some(([a]) => a === f))
+                    ?? (errors.some((e) => e.keyword === 'dependentSchemas' || e.keyword === 'if' || e.keyword === 'not')
+                        ? fields.find((f) => f.container === field.container && !values.has(f) && !added.some(([a]) => a === f)
+                            && sample(f)[0] !== undefined && failures(set(trial, f, sample(f)[0])) < failures(trial))
+                        : undefined);
+                if (missing) {
+                    const companion = sample(missing)[0];
+                    if (companion === undefined) return undefined;
+                    trial = set(trial, missing, companion);
+                    added.push([missing, companion]);
+                    continue;
+                }
+                const topError = errors.find((e) => /^\/[^/]+$/.test(e.instancePath))?.instancePath.slice(1);
+                const topField = topError ? constrainedTopFields.find((f) => f.name === topError && !topOverrides.some(([t]) => t.name === f.name)) : undefined;
+                const topCandidate = topField ? sample(topField).find((c) => formatValidate(set(trial, topField, c))) : undefined;
+                if (!topField || topCandidate === undefined) return undefined;
+                trial = set(trial, topField, topCandidate);
+                topOverrides.push([topField, topCandidate]);
             }
-            return failures(trial) <= before ? added : undefined;
+            return failures(trial) <= before ? { added, topOverrides } : undefined;
         };
         for (const field of fields) {
             if (values.has(field)) continue;
             const before = failures(node);
             for (const value of sample(field)) {
-                const added = withCompanions(node, field, value, before);
-                if (!added) continue;
-                for (const [f, v] of added) {
+                const match = withCompanions(node, field, value, before);
+                if (!match) continue;
+                for (const [tf, tv] of match.topOverrides) {
+                    node = set(node, tf, tv);
+                    clean = set(clean, tf, tv);
+                }
+                for (const [f, v] of match.added) {
                     node = set(node, f, v);
                     values.set(f, v);
                 }
                 break;
             }
         }
-        if (!values.size || failures(node) > 0) {
+        if ((!values.size && fields.length > 0) || failures(node) > 0) {
             notApplicable.push(url);
             continue;
         }
@@ -386,22 +419,34 @@ async function probeNode(store: SchemaStore, sampler: Sampler, format: DataForma
             if (values.has(field)) continue;
             const before = failures(clean);
             for (const value of sample(field)) {
-                const added = withCompanions(clean, field, value, before);
-                if (!added) continue;
+                const match = withCompanions(clean, field, value, before);
+                if (!match) continue;
                 let variant = clone(clean);
-                for (const [f, v] of added) variant = set(variant, f, v);
+                for (const [tf, tv] of match.topOverrides) variant = set(variant, tf, tv);
+                for (const [f, v] of match.added) variant = set(variant, f, v);
                 if (failures(variant) > 0) continue;
                 placements.push({ source: url, field: field.name, location: location(field), kind: classify(variant, field, value, [validate]) });
                 containerVariants.push(variant);
                 break;
             }
         }
-        if (cmo) {
-            const declared = ((combined.attributes as JsonObject).zarr_conventions as Json[] | undefined) ?? [];
-            combined = set(combined, { name: 'zarr_conventions', container: 'attributes', refs: [] }, [...declared, cmo]);
+        if (cmos.length > 0) {
+            const declared = [...(((combined.attributes as JsonObject).zarr_conventions as Json[] | undefined) ?? [])];
+            for (const cmo of cmos) {
+                if (!declared.some((d) => isSchema(d) && ((cmo.uuid && d.uuid === cmo.uuid) || JSON.stringify(d) === JSON.stringify(cmo)))) declared.push(cmo);
+            }
+            combined = set(combined, { name: 'zarr_conventions', container: 'attributes', refs: [] }, declared);
+        }
+        for (const tf of constrainedTopFields) {
+            if (node[tf.name] !== base[tf.name] && [...applied, validate, formatValidate].every((v) => v(set(combined, tf, node[tf.name] as Json)))) {
+                combined = set(combined, tf, node[tf.name] as Json);
+            }
         }
         for (const [field, value] of values) {
-            placements.push({ source: url, field: field.name, location: location(field), kind: classify(node, field, value, [validate]) });
+            const kind = classify(node, field, value, [validate]) === 'validated'
+                || (validate(set(clean, field, value)) && classify(set(clean, field, value), field, value, [validate]) === 'validated')
+                ? 'validated' : 'presence';
+            placements.push({ source: url, field: field.name, location: location(field), kind });
             // A field two conventions define (spatial's additions to multiscales) keeps an example value both accept.
             const existing = field.container ? (combined[field.container] as JsonObject | undefined)?.[field.name] : combined[field.name];
             if (existing === undefined) combined = set(combined, field, value);
@@ -456,8 +501,7 @@ async function probeNode(store: SchemaStore, sampler: Sampler, format: DataForma
                         const variant = clone(doc);
                         const holder = getAt(variant, location) as JsonObject;
                         for (const p of placements) if (p.location === location) delete holder[p.field];
-                        const variantBefore = failures(variant);
-                        const alternative = candidates.find((candidate) => failures(setAt(variant, location, field.name, candidate)) <= variantBefore);
+                        const alternative = candidates.find((candidate) => failures(setAt(variant, location, field.name, candidate)) <= before);
                         if (alternative === undefined) continue;
                         const withAlternative = setAt(variant, location, field.name, alternative);
                         const validated = invalidCandidates(alternative).some((invalid) => !validate(setAt(variant, location, field.name, invalid)));

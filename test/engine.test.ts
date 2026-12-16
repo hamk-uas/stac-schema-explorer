@@ -209,6 +209,19 @@ describe('probe with the default extensions', () => {
         expect([...placed(res11, 'Feature', v11, 'alternate').keys()]).toEqual(['/assets/data']);
         expect(res11.templates.Feature.conflicts).toEqual([]);
     });
+
+    it('places Embeddings and MLM extensions, satisfying cross-location requirements on MLM Items', async () => {
+        const emb = 'https://stac-extensions.github.io/embeddings/v1.0.0/schema.json';
+        const mlm = 'https://stac-extensions.github.io/mlm/v1.6.0/schema.json';
+        const result = await probe(fixtureStore(), '1.1.0', [emb, mlm]);
+        for (const s of result.sources) expect(s.unsampled, s.key).toEqual([]);
+        expect(result.templates.Catalog.notApplicable.sort()).toEqual([emb, mlm].sort());
+        expect(result.templates.Collection.errors).toEqual([]);
+        expect(result.templates.Feature.errors).toEqual([]);
+        expect(placed(result, 'Feature', emb, 'emb:quantization_method').get('/properties')).toBe('validated');
+        expect(placed(result, 'Feature', mlm, 'mlm:name').get('/properties')).toBe('validated');
+        expect(placed(result, 'Feature', mlm, 'mlm:artifact_type').get('/assets/data')).toBe('validated');
+    });
 });
 
 describe('schemas that validate fields of other extensions', () => {

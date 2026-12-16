@@ -46,6 +46,8 @@ export const KNOWN_EXTENSIONS: readonly KnownExtension[] = [
     se('sar', 'SAR', ['1.3.2']),
     se('authentication', 'Authentication', ['1.2.0']),
     se('alternate-assets', 'Alternate Assets', ['1.2.0', '1.1.0']),
+    se('embeddings', 'Embeddings', ['1.0.0'], { fullTitle: 'Embedding Extension' }),
+    se('mlm', 'MLM', ['1.6.0'], { fullTitle: 'Machine Learning Model Extension' }),
     {
         name: 'eopf',
         title: 'EOPF',

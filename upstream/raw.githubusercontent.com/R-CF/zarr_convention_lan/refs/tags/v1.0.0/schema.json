@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json",
+  "title": "Language localisation convention for Zarr",
+  "description": "Multilingual free text for Zarr attributes, encoding the ISO 19115-1 language localization package.",
+  "type": "object",
+  "properties": {
+    "zarr_format": {
+      "type": "integer",
+      "description": "Zarr format version"
+    },
+    "node_type": {
+      "type": "string",
+      "enum": ["array", "group"],
+      "description": "Type of Zarr node"
+    },
+    "attributes": {
+      "type": "object",
+      "description": "Zarr attributes containing convention metadata and properties",
+      "properties": {
+        "zarr_conventions": {
+          "type": "array",
+          "contains": {
+            "$ref": "#/$defs/conventionMetadata"
+          }
+        }
+      },
+      "required": ["zarr_conventions"],
+      "$ref": "#/$defs/lanAttributes"
+    }
+  },
+  "required": ["zarr_format", "node_type", "attributes"],
+  "$defs": {
+    "lanAttributes": {
+      "type": "object",
+      "properties": {
+        "lan:defaultLocale": {
+          "$ref": "#/$defs/defaultLocale"
+        },
+        "lan:otherLocale": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/otherLocale"
+          }
+        },
+        "lan:freeText": {
+          "$ref": "#/$defs/freeText"
+        }
+      },
+      "required": ["lan:defaultLocale"],
+      "additionalProperties": {
+        "$ref": "#/$defs/nested"
+      },
+      "dependentSchemas": {
+        "lan:otherLocale": {
+          "$comment": "lan:otherLocale requires lan:freeText somewhere in the attributes",
+          "not": {
+            "$ref": "#/$defs/noFreeText"
+          }
+        }
+      },
+      "if": {
+        "not": {
+          "required": ["lan:otherLocale"]
+        }
+      },
+      "then": {
+        "$comment": "lan:freeText anywhere in the attributes requires lan:otherLocale",
+        "$ref": "#/$defs/noFreeText"
+      }
+    },
+    "nested": {
+      "description": "Any value below the root of the attributes: lan:defaultLocale and lan:otherLocale are not allowed, lan:freeText applies to the members of the object that contains it",
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "lan:defaultLocale": false,
+          "lan:otherLocale": false,
+          "lan:freeText": {
+            "$ref": "#/$defs/freeText"
+          }
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/nested"
+        }
+      },
+      "else": {
+        "if": {
+          "type": "array"
+        },
+        "then": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nested"
+          }
+        }
+      }
+    },
+    "noFreeText": {
+      "description": "A value that contains no lan:freeText at any depth",
+      "if": {
+        "type": "object"
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "lan:freeText": false
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/noFreeText"
+        }
+      },
+      "else": {
+        "if": {
+          "type": "array"
+        },
+        "then": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/noFreeText"
+          }
+        }
+      }
+    },
+    "conventionMetadata": {
+      "type": "object",
+      "description": "Template convention metadata object for use in zarr_conventions array",
+      "properties": {
+        "schema_url": {
+          "type": "string",
+          "const": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json",
+          "description": "URL to the JSON Schema definition for this convention"
+        },
+        "spec_url": {
+          "type": "string",
+          "const": "https://github.com/R-CF/zarr_convention_lan/blob/v1.0.0/README.md",
+          "description": "URL to the full specification document"
+        },
+        "uuid": {
+          "type": "string",
+          "const": "6df0d0c6-c26e-4580-94e9-7c6adff481a4",
+          "description": "UUID that permanently identifies this convention"
+        },
+        "name": {
+          "type": "string",
+          "const": "lan"
+        },
+        "description": {
+          "type": "string",
+          "const": "Multilingual attribute values based on ISO 19115-1 PT_Locale and PT_FreeText"
+        }
+      },
+      "anyOf": [
+        {
+          "required": ["schema_url"]
+        },
+        {
+          "required": ["spec_url"]
+        },
+        {
+          "required": ["uuid"]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "locale": {
+      "description": "ISO/TR 19115-4 PT_Locale, constrained to the codes used by this convention, plus the optional script extension.",
+      "allOf": [
+        {
+          "$ref": "https://schemas.isotc211.org/json/19115/-4/mdj/1.0.0/mdj.json#PT_Locale"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "language": {
+              "description": "ISO 639-2/T alpha-3 code; ISO 639-3 where no ISO 639-2 code exists",
+              "type": "string",
+              "pattern": "^[a-z]{3}$"
+            },
+            "country": {
+              "description": "ISO 3166-1 alpha-2 code",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "characterEncoding": {
+              "description": "Zarr JSON metadata is always UTF-8",
+              "const": "utf8"
+            },
+            "script": {
+              "description": "Extension: ISO 15924 alpha-4 script code",
+              "type": "string",
+              "pattern": "^[A-Z][a-z]{3}$"
+            }
+          }
+        }
+      ]
+    },
+    "defaultLocale": {
+      "allOf": [
+        { "$ref": "#/$defs/locale" },
+        {
+          "type": "object",
+          "properties": {
+            "id": false
+          }
+        }
+      ]
+    },
+    "otherLocale": {
+      "allOf": [
+        { "$ref": "#/$defs/locale" },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/localeId"
+            }
+          },
+          "required": ["id"]
+        }
+      ]
+    },
+    "localeId": {
+      "description": "Extension (as PT_Locale/@id in ISO 19115-3): identifier of the locale within this node",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "freeText": {
+      "description": "PT_FreeText: attribute name -> locale id -> localised string, or an array of such maps for array-valued attributes",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "not": {
+          "anyOf": [
+            { "pattern": "^lan:" },
+            { "const": "zarr_conventions" }
+          ]
+        }
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/localeMap"
+          },
+          {
+            "description": "Array-valued attribute: one entry per element, matched by position; null where an element has no translations or is not a string",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "anyOf": [{ "$ref": "#/$defs/localeMap" }, { "type": "null" }]
+            },
+            "contains": {
+              "type": "object"
+            }
+          }
+        ]
+      }
+    },
+    "localeMap": {
+      "description": "Locale id -> localised string",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/localeId"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

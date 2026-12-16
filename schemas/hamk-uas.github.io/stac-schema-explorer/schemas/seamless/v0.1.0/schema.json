@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hamk-uas.github.io/stac-schema-explorer/schemas/seamless/v0.1.0/schema.json",
+  "title": "Seamless Arrays Convention",
+  "description": "Zarr v3 group declaring the Seamless Arrays convention (https://github.com/zarr-conventions/seamless-arrays), which exposes multiple child arrays holding identical logical data with different chunking layouts so readers can pick the best chunking for each query at runtime. Upstream's `schema.json` is an unedited template placeholder. Unofficial JSON Schema authored by hamk-uas/stac-schema-explorer to document and check metadata embedded in data files; it is not published or endorsed by the maintainers of the format or convention.",
+  "type": "object",
+  "required": [
+    "zarr_format",
+    "node_type",
+    "attributes"
+  ],
+  "properties": {
+    "zarr_format": {
+      "title": "Zarr format",
+      "description": "Zarr format version (3).",
+      "const": 3
+    },
+    "node_type": {
+      "title": "Node type",
+      "description": "Type of Zarr node (`seamless` applies to groups only).",
+      "oneOf": [
+        {
+          "const": "group",
+          "title": "Group"
+        }
+      ]
+    },
+    "attributes": {
+      "title": "Attributes",
+      "description": "Zarr group attributes describing the logical seamless array and its differently chunked constituent child arrays.",
+      "type": "object",
+      "required": [
+        "zarr_conventions",
+        "seamless"
+      ],
+      "properties": {
+        "zarr_conventions": {
+          "title": "Declared conventions",
+          "description": "Array of convention metadata objects.",
+          "type": "array",
+          "contains": {
+            "$ref": "#/$defs/conventionMetadata"
+          }
+        },
+        "seamless": {
+          "$ref": "#/$defs/seamlessConfig"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "conventionMetadata": {
+      "title": "Convention metadata",
+      "description": "Seamless Arrays convention metadata object for use in `zarr_conventions`.",
+      "type": "object",
+      "properties": {
+        "schema_url": {
+          "title": "Schema URL",
+          "description": "URL to the JSON Schema definition for this convention.",
+          "type": "string",
+          "const": "https://raw.githubusercontent.com/zarr-conventions/seamless/refs/tags/v0.1.0/schema.json"
+        },
+        "spec_url": {
+          "title": "Specification URL",
+          "description": "URL to the full specification document.",
+          "type": "string",
+          "const": "https://github.com/zarr-conventions/seamless-arrays/blob/main/README.md"
+        },
+        "uuid": {
+          "title": "Convention UUID",
+          "description": "UUID that permanently identifies this convention.",
+          "type": "string",
+          "const": "e23446a2-470b-4cc5-a7bd-74ce8c3e77da"
+        },
+        "name": {
+          "title": "Convention name",
+          "description": "Human-readable name of the convention (`seamless`).",
+          "type": "string",
+          "const": "seamless"
+        },
+        "description": {
+          "title": "Convention description",
+          "description": "Brief description of the convention.",
+          "type": "string"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "schema_url"
+          ]
+        },
+        {
+          "required": [
+            "spec_url"
+          ]
+        },
+        {
+          "required": [
+            "uuid"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "seamlessConfig": {
+      "title": "Seamless array configuration",
+      "description": "Logical array shape, data type and mapping of constituent child array names to their chunk grids.",
+      "type": "object",
+      "required": [
+        "shape",
+        "data_type",
+        "arrays"
+      ],
+      "properties": {
+        "shape": {
+          "title": "Logical shape",
+          "description": "Shape of the seamless array presented to readers; must match every constituent child array.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "data_type": {
+          "title": "Logical data type",
+          "description": "Zarr v3 data type of the seamless array; must match every constituent child array.",
+          "type": "string",
+          "minLength": 1
+        },
+        "arrays": {
+          "title": "Constituent arrays",
+          "description": "Map from each constituent child array's name in the group to its Zarr v3 chunk grid.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/constituentArray"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "constituentArray": {
+      "title": "Constituent array entry",
+      "description": "Chunk grid of one constituent child array holding a copy of the logical data.",
+      "type": "object",
+      "required": [
+        "chunk_grid"
+      ],
+      "properties": {
+        "chunk_grid": {
+          "title": "Chunk grid",
+          "description": "Zarr v3 `chunk_grid` metadata object of the constituent array.",
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "title": "Grid type",
+              "description": "Chunk grid kind (such as `\"regular\"` or `\"rectilinear\"`).",
+              "type": "string",
+              "minLength": 1
+            },
+            "configuration": {
+              "title": "Grid configuration",
+              "description": "Parameters of the chunk grid (such as `chunk_shape`).",
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  }
+}

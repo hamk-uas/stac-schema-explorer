@@ -1,0 +1,1036 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hamk-uas.github.io/stac-schema-explorer/schemas/georvq/v0.5.0/schema.json",
+  "title": "georvq Zarr store",
+  "description": "Attributes of pyramidal residual-VQ (RVQ) geospatial Zarr v3 stores written by georvq (https://github.com/earth-compress/georvq, format `georvq-zarr` v0.5): packed code records in `base` and tier arrays alongside external decoder/codebook bundle references (`codec.release`), per-decoder error bounds (`quality/<decoder_id>`) and optional embedded assets. Undeclared: recognised from the attributes. Unofficial JSON Schema authored by hamk-uas/stac-schema-explorer to document and check metadata embedded in data files; it is not published or endorsed by the maintainers of the format or convention.",
+  "type": "object",
+  "properties": {
+    "zarr_format": {
+      "title": "Zarr format",
+      "description": "Version of the Zarr format (3 for georvq stores).",
+      "const": 3
+    },
+    "node_type": {
+      "title": "Node type",
+      "description": "Type of Zarr node.",
+      "oneOf": [
+        {
+          "const": "group",
+          "title": "Group",
+          "description": "Root store group, `quality` group or `assets` group."
+        },
+        {
+          "const": "array",
+          "title": "Array",
+          "description": "Packed record array (`base`, tier arrays, `quality/<decoder_id>`), `mask` or `assets/<name>`."
+        }
+      ]
+    },
+    "attributes": {
+      "title": "Attributes",
+      "description": "Attributes of a georvq Zarr group or array.",
+      "type": "object",
+      "properties": {
+        "georvq": {
+          "$ref": "#/$defs/header"
+        },
+        "georvq_aux": {
+          "title": "Source auxiliary metadata",
+          "description": "Original source product profile, tags and band descriptions preserved from encoding (`georvq_aux`).",
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "decoders": {
+          "title": "Measured decoders",
+          "description": "On the `quality` child group: `decoder_id` hashes of the decoders whose per-window quality arrays are stored in the group.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "names": {
+          "title": "Embedded asset names",
+          "description": "On the `assets` child group: sorted names of the 1-D byte-blob arrays held in the group.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "georvq_quality": {
+          "$ref": "#/$defs/qualityArrayInfo"
+        },
+        "georvq_asset": {
+          "$ref": "#/$defs/assetInfo"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "node_type": {
+            "const": "group"
+          }
+        },
+        "required": [
+          "node_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "title": "Attributes",
+            "description": "Attributes of the Zarr group.",
+            "properties": {
+              "georvq_quality": false,
+              "georvq_asset": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "node_type": {
+            "const": "array"
+          }
+        },
+        "required": [
+          "node_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "title": "Attributes",
+            "description": "Attributes of the Zarr array.",
+            "properties": {
+              "georvq": false,
+              "georvq_aux": false,
+              "decoders": false,
+              "names": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "header": {
+      "title": "georvq store header",
+      "description": "Root group header (`attributes.georvq`) describing the RVQ codec, external release weights, source product geometry, rate rungs, quality encoding, decoded output and packed record layout.",
+      "type": "object",
+      "required": [
+        "format",
+        "version",
+        "codec",
+        "product",
+        "rungs",
+        "output",
+        "layout"
+      ],
+      "properties": {
+        "format": {
+          "title": "Store format identifier",
+          "description": "Container format identifier (`\"georvq-zarr\"`).",
+          "const": "georvq-zarr"
+        },
+        "version": {
+          "title": "Store format version",
+          "description": "Major.minor store format version (for example `\"0.5\"`).",
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "status": {
+          "title": "Store stability status",
+          "description": "Lifecycle status of the store layout (for example `\"prototype\"`).",
+          "type": "string"
+        },
+        "codec": {
+          "$ref": "#/$defs/codec"
+        },
+        "product": {
+          "$ref": "#/$defs/product"
+        },
+        "rungs": {
+          "title": "Rate-distortion rungs",
+          "description": "Offered decode depth tuples ordered along the rate-distortion front, with their bit cost per window and per pixel.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/rung"
+          }
+        },
+        "quality": {
+          "$ref": "#/$defs/qualitySpec"
+        },
+        "output": {
+          "$ref": "#/$defs/output"
+        },
+        "licence": {
+          "title": "Product licence",
+          "description": "Optional licence metadata for the encoded product.",
+          "type": "object"
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        }
+      },
+      "additionalProperties": true
+    },
+    "codec": {
+      "title": "Codec and release reference",
+      "description": "Identifies the pyramidal RVQ bitstream, decoder weights, tier hierarchy, mean channel and external weight bundle.",
+      "type": "object",
+      "required": [
+        "format",
+        "bitstream_id",
+        "decoder_id",
+        "tiers",
+        "window",
+        "bands",
+        "min_depths",
+        "mean_channel"
+      ],
+      "properties": {
+        "format": {
+          "title": "Codec format",
+          "description": "Source-specific release codec identifier (for example `\"georvq-tessera/v1.1\"` or `\"georvq-ae/v2\"`).",
+          "type": "string",
+          "minLength": 1
+        },
+        "bitstream_id": {
+          "title": "Bitstream ID",
+          "description": "Hex digest of the codebooks, conditioning priors and mean-channel tables that define the bitstream; readers refuse mismatched bitstreams.",
+          "type": "string",
+          "minLength": 1
+        },
+        "decoder_id": {
+          "title": "Decoder ID",
+          "description": "Hex digest of the neural decoder weights used when encoding and measuring quality.",
+          "type": "string",
+          "minLength": 1
+        },
+        "tiers": {
+          "title": "Pyramid tiers",
+          "description": "Coarse-to-fine RVQ tier specifications formatted as `\"grid:dim:codes:depth\"` (for example `\"1:256:256:20\"`).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "window": {
+          "title": "Window size",
+          "description": "Side length in pixels of each square coding window (for example `64`).",
+          "type": "integer",
+          "minimum": 1
+        },
+        "bands": {
+          "title": "Band count",
+          "description": "Number of channels or embedding dimensions coded by the model.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_depths": {
+          "title": "Minimum tier depths",
+          "description": "Minimum RVQ level count per tier at the lowest rate rung.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "mean_channel": {
+          "title": "Window mean side-channel",
+          "description": "Side-channel coding each window's per-band mean or normalisation statistics.",
+          "type": "object",
+          "required": [
+            "kind",
+            "bits"
+          ],
+          "properties": {
+            "kind": {
+              "title": "Mean-channel kind",
+              "description": "Encoding scheme of the mean channel (for example rotated PCA + asinh companding).",
+              "type": "string",
+              "minLength": 1
+            },
+            "bits": {
+              "title": "Bits per window",
+              "description": "Total bits per window consumed by the mean channel.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "release": {
+          "title": "External weights release",
+          "description": "Published bundle holding the codebooks, mean-channel tables and neural decoder weights needed to decode the store (for example on Hugging Face), or `null` for unbundled stores.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/release"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "release": {
+      "title": "Release bundle reference",
+      "description": "Locates the external model and codebook bundle that decodes this bitstream.",
+      "type": "object",
+      "required": [
+        "name",
+        "bitstream_id",
+        "decoder_id"
+      ],
+      "properties": {
+        "name": {
+          "title": "Release name",
+          "description": "Release identifier (for example `\"georvq-tessera-v1.1\"`).",
+          "type": "string",
+          "minLength": 1
+        },
+        "bitstream_id": {
+          "title": "Bitstream ID",
+          "description": "Bitstream digest expected in the bundle.",
+          "type": "string",
+          "minLength": 1
+        },
+        "decoder_id": {
+          "title": "Decoder ID",
+          "description": "Decoder weights digest shipped in the bundle.",
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "title": "Bundle URI",
+          "description": "Repository or storage URI from which the weights bundle is fetched on first read (for example `\"hf://earth-compress/georvq-tessera-v1.1\"`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "title": "Bundle revision",
+          "description": "Optional Git tag or commit pinning the bundle repository.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "product": {
+      "title": "Source product metadata",
+      "description": "Identity, source path, CRS and pixel grid of the encoded source product.",
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "source",
+        "transform",
+        "width",
+        "height",
+        "orientation"
+      ],
+      "properties": {
+        "kind": {
+          "title": "Product kind",
+          "description": "Source dataset kind identifier.",
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "title": "Product ID",
+          "description": "Unique identifier of the encoded tile or shard within its collection.",
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "title": "Source path or URL",
+          "description": "Path, URL or Zarr slice of the original source product.",
+          "type": "string",
+          "minLength": 1
+        },
+        "crs_wkt": {
+          "title": "CRS WKT",
+          "description": "Well-Known Text representation of the source CRS, or `null` if unreferenced.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "epsg": {
+          "title": "EPSG code",
+          "description": "Integer EPSG code of the source CRS, or `null` when none applies.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "transform": {
+          "title": "North-up affine transform",
+          "description": "Six-element affine transform `[a, b, c, d, e, f]` of the pixel grid.",
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "number"
+          }
+        },
+        "width": {
+          "title": "Width",
+          "description": "Product width in pixels.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "title": "Height",
+          "description": "Product height in pixels.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "orientation": {
+          "title": "Row orientation",
+          "description": "Row order of the source product (`\"north-up\"` or `\"bottom-up\"`).",
+          "oneOf": [
+            {
+              "const": "north-up",
+              "title": "North-up",
+              "description": "Rows run from north (top) to south (bottom)."
+            },
+            {
+              "const": "bottom-up",
+              "title": "Bottom-up",
+              "description": "Rows run from south (bottom) to north (top)."
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "rung": {
+      "title": "Rate rung",
+      "description": "One selectable decode operating point along the tier depth path.",
+      "type": "object",
+      "required": [
+        "tuple",
+        "bits_window",
+        "bits_px"
+      ],
+      "properties": {
+        "tuple": {
+          "title": "Depth tuple",
+          "description": "Number of RVQ levels decoded in each tier at this rung.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "bits_window": {
+          "title": "Bits per window",
+          "description": "Total bits per coding window at this rung, including the mean channel.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "bits_px": {
+          "title": "Bits per pixel",
+          "description": "Bitrate in bits per spatial pixel (`bits_window / window^2`).",
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "qualitySpec": {
+      "title": "Quality metric definition",
+      "description": "Describes the per-window reconstruction error statistics quantized into 1-byte logarithmic codes.",
+      "type": "object",
+      "required": [
+        "stats",
+        "error",
+        "encoding",
+        "scale",
+        "offset",
+        "order",
+        "decode_precision"
+      ],
+      "properties": {
+        "column": {
+          "title": "Quality column",
+          "description": "Record column holding the quality bytes (`\"quality\"`).",
+          "type": "string"
+        },
+        "name": {
+          "title": "Error metric name",
+          "description": "Short identifier of the error metric (for example `\"1 - cos\"` for AlphaEarth or `\"rel_l2\"` for Tessera).",
+          "type": "string"
+        },
+        "stats": {
+          "title": "Recorded statistics",
+          "description": "Window summary statistics recorded per rung (such as `\"mean\"` and `\"p99\"`).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "error": {
+          "title": "Error formula",
+          "description": "Human-readable definition of the per-pixel error measured against the source.",
+          "type": "string"
+        },
+        "encoding": {
+          "title": "Code formula",
+          "description": "Formula mapping error `e` to `uint8` codes (`ceil(scale * (log10(e) + offset))`).",
+          "type": "string"
+        },
+        "scale": {
+          "title": "Logarithmic scale",
+          "description": "Multiplier applied to `log10(e) + offset` before ceiling to `0..255`.",
+          "type": "number"
+        },
+        "offset": {
+          "title": "Logarithmic offset",
+          "description": "Decade offset added to `log10(e)` before scaling.",
+          "type": "number"
+        },
+        "order": {
+          "title": "Byte order in record",
+          "description": "Ordering of statistics and rungs within the quality record.",
+          "type": "string"
+        },
+        "decode_precision": {
+          "title": "Measured decode precision",
+          "description": "Floating-point precision used when measuring the decoder's reconstruction error.",
+          "oneOf": [
+            {
+              "const": "fp32",
+              "title": "float32",
+              "description": "32-bit IEEE 754 floating-point decode."
+            },
+            {
+              "const": "bf16",
+              "title": "bfloat16",
+              "description": "16-bit brain floating-point autocast decode on CUDA."
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "output": {
+      "title": "Decoded output specification",
+      "description": "Data type, nodata value, band count and optional multi-resolution grids returned by `georvq.open(...).read(...)`.",
+      "type": "object",
+      "required": [
+        "dtype",
+        "nodata",
+        "count",
+        "band_names"
+      ],
+      "properties": {
+        "dtype": {
+          "title": "Output data type",
+          "description": "NumPy/Zarr data type of the reconstructed output array (for example `\"float32\"` or `\"int8\"`).",
+          "type": "string",
+          "minLength": 1
+        },
+        "nodata": {
+          "title": "Output nodata value",
+          "description": "Value written at invalid pixels in the reconstructed output, or `null`.",
+          "type": [
+            "number",
+            "string",
+            "null"
+          ]
+        },
+        "count": {
+          "title": "Output band count",
+          "description": "Number of output bands or embedding channels.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "band_names": {
+          "title": "Band names",
+          "description": "Names of the output bands, or `null` when unnamed.",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grids": {
+          "title": "Multi-resolution output grids",
+          "description": "Per-resolution output grids for multi-grid sources such as Sentinel-2 (10 m, 20 m, 60 m).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/outputGrid"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "outputGrid": {
+      "title": "Output grid",
+      "description": "One resolution grid of a multi-resolution output product.",
+      "type": "object",
+      "required": [
+        "name",
+        "factor",
+        "count",
+        "band_names"
+      ],
+      "properties": {
+        "name": {
+          "title": "Grid name",
+          "description": "Identifier of the resolution grid.",
+          "type": "string",
+          "minLength": 1
+        },
+        "factor": {
+          "title": "Resolution factor",
+          "description": "Pixel size multiple relative to the finest product grid.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "count": {
+          "title": "Band count",
+          "description": "Number of bands on this grid.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "band_names": {
+          "title": "Band names",
+          "description": "Names of the bands on this grid.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "height": {
+          "title": "Grid height",
+          "description": "Height of this grid in pixels.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "width": {
+          "title": "Grid width",
+          "description": "Width of this grid in pixels.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "transform": {
+          "title": "Grid affine transform",
+          "description": "Six-element affine transform `[a, b, c, d, e, f]` of this grid.",
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "layout": {
+      "title": "Packed record and chunk layout",
+      "description": "Window grid, chunk grids, empty chunks, validity mask chunks and MSB-first bit-packed record fields of every column.",
+      "type": "object",
+      "required": [
+        "window_px",
+        "window_order",
+        "window_grid",
+        "product_px",
+        "groups",
+        "mask",
+        "columns",
+        "tiers"
+      ],
+      "properties": {
+        "window_px": {
+          "title": "Window size in pixels",
+          "description": "Side length in pixels of one square coding window.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "window_order": {
+          "title": "Window order",
+          "description": "Ordering of windows (`\"row-major\"`).",
+          "const": "row-major"
+        },
+        "window_grid": {
+          "title": "Window grid shape",
+          "description": "Dimensions `[window_rows, window_cols]` of the store's window grid.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "product_px": {
+          "title": "Product shape in pixels",
+          "description": "Unpadded `[height, width]` of the product in pixels.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "groups": {
+          "title": "Chunk groups",
+          "description": "Chunk geometry and empty-chunk coordinates for `base`, each finer tier and `quality`.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/layoutGroup"
+          }
+        },
+        "mask": {
+          "title": "Validity mask layout",
+          "description": "Names the mask array, the chunk group it aligns with, and which mask chunks contain at least one invalid pixel.",
+          "type": "object",
+          "required": [
+            "column",
+            "kind",
+            "chunks"
+          ],
+          "properties": {
+            "column": {
+              "title": "Mask array name",
+              "description": "Name of the boolean pixel-validity mask array (`\"mask\"`).",
+              "const": "mask"
+            },
+            "kind": {
+              "title": "Chunking kind",
+              "description": "Chunk group whose spatial chunk size the mask shares.",
+              "type": "string",
+              "minLength": 1
+            },
+            "chunks": {
+              "title": "Partially invalid mask chunks",
+              "description": "Coordinates `[row, col]` of non-empty chunks where at least one pixel is invalid (omitted chunks are all-valid).",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/chunkCoord"
+              }
+            }
+          }
+        },
+        "columns": {
+          "title": "Bit-packed record columns",
+          "description": "Packed byte width and bitfields of `base`, each tier-level column and `quality`.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        },
+        "tiers": {
+          "title": "Tier column mapping",
+          "description": "Maps each RVQ tier to its level count and the columns storing them (`[\"base\"]` for the coarsest tier).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/layoutTier"
+          }
+        }
+      }
+    },
+    "chunkCoord": {
+      "title": "Chunk coordinate",
+      "description": "Zero-based `[chunk_row, chunk_col]` index.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "layoutGroup": {
+      "title": "Chunk group",
+      "description": "Spatial chunk size and empty-chunk list for one record kind.",
+      "type": "object",
+      "required": [
+        "kind",
+        "chunk_px",
+        "chunk_windows",
+        "columns",
+        "chunk_grid",
+        "empty_chunks"
+      ],
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "description": "Record group identifier (`\"base\"`, tier name or `\"quality\"`).",
+          "type": "string",
+          "minLength": 1
+        },
+        "chunk_px": {
+          "title": "Chunk size in pixels",
+          "description": "Side length of one spatial chunk in pixels.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "chunk_windows": {
+          "title": "Chunk size in windows",
+          "description": "Side length of one spatial chunk in coding windows (`chunk_px / window_px`).",
+          "type": "integer",
+          "minimum": 1
+        },
+        "columns": {
+          "title": "Columns",
+          "description": "Columns belonging to this chunk group.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "chunk_grid": {
+          "title": "Chunk grid dimensions",
+          "description": "Number of chunks `[chunk_rows, chunk_cols]` across the store.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "empty_chunks": {
+          "title": "Empty chunks",
+          "description": "Chunk `[row, col]` coordinates containing no valid pixels (omitted on disk).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/chunkCoord"
+          }
+        }
+      }
+    },
+    "recordField": {
+      "title": "Packed record field",
+      "description": "Contiguous run of `count` unsigned integers of `bits` width each, packed MSB-first.",
+      "type": "object",
+      "required": [
+        "name",
+        "count",
+        "bits"
+      ],
+      "properties": {
+        "name": {
+          "title": "Field name",
+          "description": "Identifier of the packed field.",
+          "type": "string",
+          "minLength": 1
+        },
+        "count": {
+          "title": "Value count",
+          "description": "Number of integer values in this field per window.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "bits": {
+          "title": "Bit width",
+          "description": "Bit width of each integer value.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "column": {
+      "title": "Record column",
+      "description": "Byte length and bitfields of one packed record column.",
+      "type": "object",
+      "required": [
+        "name",
+        "record_bytes",
+        "fields"
+      ],
+      "properties": {
+        "name": {
+          "title": "Column name",
+          "description": "Identifier of the column (`\"base\"`, `\"mid_1\"`, `\"quality\"`, …).",
+          "type": "string",
+          "minLength": 1
+        },
+        "record_bytes": {
+          "title": "Bytes per window record",
+          "description": "Byte length of one window's packed record, padded to a whole byte.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "fields": {
+          "title": "Bitfields",
+          "description": "Ordered bitfields packed into the record.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/recordField"
+          }
+        }
+      }
+    },
+    "layoutTier": {
+      "title": "Tier layout",
+      "description": "Number of RVQ levels in a tier and the columns storing them.",
+      "type": "object",
+      "required": [
+        "name",
+        "levels",
+        "columns"
+      ],
+      "properties": {
+        "name": {
+          "title": "Tier name",
+          "description": "Identifier of the tier (`\"coarse\"`, `\"mid\"`, `\"fine\"` or `\"tier0\"`…).",
+          "type": "string",
+          "minLength": 1
+        },
+        "levels": {
+          "title": "RVQ levels",
+          "description": "Maximum number of residual VQ levels in this tier.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "columns": {
+          "title": "Columns",
+          "description": "Columns storing the tier's levels (`[\"base\"]` when packed into `base`).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "qualityArrayInfo": {
+      "title": "Per-decoder quality metadata",
+      "description": "Attributes (`georvq_quality`) on a `quality/<decoder_id>` array tying its error codes to a specific decoder and bitstream.",
+      "type": "object",
+      "required": [
+        "decoder_id",
+        "bitstream_id",
+        "rungs",
+        "fields",
+        "quality"
+      ],
+      "properties": {
+        "decoder_id": {
+          "title": "Decoder ID",
+          "description": "Digest of the decoder weights these quality codes were measured with.",
+          "type": "string",
+          "minLength": 1
+        },
+        "bitstream_id": {
+          "title": "Bitstream ID",
+          "description": "Digest of the bitstream; must match the store header's `codec.bitstream_id`.",
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "title": "Decoder release",
+          "description": "Release bundle of this decoder, or `null`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/release"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rungs": {
+          "title": "Measured rungs",
+          "description": "Rungs in the order stored in each window's quality record.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rung"
+          }
+        },
+        "fields": {
+          "title": "Quality record fields",
+          "description": "Bitfields of the quality record.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recordField"
+          }
+        },
+        "quality": {
+          "$ref": "#/$defs/qualitySpec"
+        }
+      }
+    },
+    "assetInfo": {
+      "title": "Embedded asset metadata",
+      "description": "Attributes (`georvq_asset`) on a 1-D byte array under `assets/<name>`.",
+      "type": "object",
+      "required": [
+        "media_type",
+        "filename",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "media_type": {
+          "title": "Media type",
+          "description": "MIME media type of the stored file.",
+          "type": "string",
+          "minLength": 1
+        },
+        "filename": {
+          "title": "Filename",
+          "description": "Original filename of the stored asset.",
+          "type": "string",
+          "minLength": 1
+        },
+        "size": {
+          "title": "Size in bytes",
+          "description": "Byte length of the stored asset.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "title": "SHA-256 digest",
+          "description": "64-character lowercase hexadecimal SHA-256 checksum verified on read.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

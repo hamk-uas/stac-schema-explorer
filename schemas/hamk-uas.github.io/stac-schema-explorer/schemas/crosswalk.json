@@ -258,7 +258,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "same",
       "note": "Both use the authority:code form, such as EPSG:4326."
@@ -283,7 +283,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "same",
       "note": "CRS as WKT2."
@@ -308,7 +308,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "same",
       "note": "CRS as PROJJSON."
@@ -333,7 +333,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "same",
       "note": "Bounding box in the CRS of the data, [xmin, ymin, xmax, ymax]."
@@ -358,7 +358,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "same",
       "note": "Number of rows and columns, [height, width]."
@@ -383,7 +383,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "same",
       "note": "Affine transform [a, b, c, d, e, f] from pixel to CRS coordinates, in the same coefficient order."
@@ -408,7 +408,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "converted",
       "conversion": "gdal-geotransform",
@@ -434,7 +434,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "related",
       "note": "GDAL may write WKT1 rather than WKT2; compare the CRS, not the text."
@@ -459,7 +459,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "related",
       "note": "CF allows WKT1 or WKT2; compare the CRS, not the text."
@@ -640,7 +640,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "converted",
       "conversion": "epsg-code",
@@ -668,7 +668,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "converted",
       "conversion": "epsg-code",
@@ -697,7 +697,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "same",
       "note": "Number of columns of the full-resolution image."
@@ -725,7 +725,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "same",
       "note": "Number of rows of the full-resolution image."
@@ -752,7 +752,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/projection/v2.0.0/schema.json"
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
       },
       "relation": "related",
       "note": "Pixel size; with the tie point it determines the affine transform."
@@ -1020,7 +1020,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/processing/v1.2.0/schema.json"
+        "schema": "https://stac-extensions.github.io/processing/v1.3.0/schema.json"
       },
       "relation": "same",
       "note": "Processing level, such as L3."
@@ -1045,7 +1045,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/processing/v1.2.0/schema.json"
+        "schema": "https://stac-extensions.github.io/processing/v1.3.0/schema.json"
       },
       "relation": "related",
       "note": "Processing history of the data."
@@ -1070,7 +1070,7 @@
           "asset",
           "document"
         ],
-        "schema": "https://stac-extensions.github.io/processing/v1.2.0/schema.json"
+        "schema": "https://stac-extensions.github.io/processing/v1.3.0/schema.json"
       },
       "relation": "related",
       "note": "Version of the product or of its processing."
@@ -1515,6 +1515,549 @@
       },
       "relation": "related",
       "note": "A complete STAC Collection embedded in the Zarr group's attributes."
+    },
+    {
+      "id": "geoemb-type",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/0655212938f36351245dbd3e5e8868f811d43663/schema.json",
+        "path": [
+          "attributes",
+          "geoemb:type"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "emb:type"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json"
+      },
+      "relation": "same",
+      "note": "Whether embeddings are per-pixel (`pixel`) or per-patch (`chip`)."
+    },
+    {
+      "id": "geoemb-dimensions",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/0655212938f36351245dbd3e5e8868f811d43663/schema.json",
+        "path": [
+          "attributes",
+          "geoemb:dimensions"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "emb:dimensions",
+            0
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json"
+      },
+      "relation": "same",
+      "note": "Embedding vector length (`geoemb:dimensions` is an integer; STAC `emb:dimensions` is an array of integers)."
+    },
+    {
+      "id": "geoemb-data-type",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/0655212938f36351245dbd3e5e8868f811d43663/schema.json",
+        "path": [
+          "attributes",
+          "geoemb:data_type"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "data_type"
+          ],
+          [
+            "bands",
+            0,
+            "data_type"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ]
+      },
+      "relation": "same",
+      "note": "Stored data type of the embedding values."
+    },
+    {
+      "id": "geoemb-gsd",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/0655212938f36351245dbd3e5e8868f811d43663/schema.json",
+        "path": [
+          "attributes",
+          "geoemb:gsd"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "gsd"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ]
+      },
+      "relation": "same",
+      "note": "Ground sample distance in metres."
+    },
+    {
+      "id": "geoemb-chip-size",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/0655212938f36351245dbd3e5e8868f811d43663/schema.json",
+        "path": [
+          "attributes",
+          "geoemb:chip_layout",
+          "chip_size"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "emb:chip_size"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json"
+      },
+      "relation": "same",
+      "note": "Chip dimensions in pixels as `[height, width]`."
+    },
+    {
+      "id": "geoemb-stride",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/0655212938f36351245dbd3e5e8868f811d43663/schema.json",
+        "path": [
+          "attributes",
+          "geoemb:chip_layout",
+          "stride"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "emb:stride"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json"
+      },
+      "relation": "same",
+      "note": "Step between neighboring chips in pixels as `[row_stride, col_stride]`."
+    },
+    {
+      "id": "geoemb-grid-id",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/0655212938f36351245dbd3e5e8868f811d43663/schema.json",
+        "path": [
+          "attributes",
+          "geoemb:chip_layout",
+          "grid_id"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "emb:grid_id"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json"
+      },
+      "relation": "same",
+      "note": "Identifier of the grid system the chips are aligned to."
+    },
+    {
+      "id": "geoemb-quantization-method",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/0655212938f36351245dbd3e5e8868f811d43663/schema.json",
+        "path": [
+          "attributes",
+          "geoemb:quantization",
+          "method"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "emb:quantization_method"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json"
+      },
+      "relation": "same",
+      "note": "Quantization method applied to the embeddings."
+    },
+    {
+      "id": "geoemb-original-dtype",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/geo-embeddings/embeddings-zarr-convention/0655212938f36351245dbd3e5e8868f811d43663/schema.json",
+        "path": [
+          "attributes",
+          "geoemb:quantization",
+          "original_dtype"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "emb:original_data_type"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json"
+      },
+      "relation": "same",
+      "note": "Data type of the embeddings before quantization."
+    },
+    {
+      "id": "tessera-n-bands",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/ucam-eo/zarr-convention-tessera/6ae865802457e3b6d94b3c5f2ea2755ebbec0333/schema.json",
+        "path": [
+          "attributes",
+          "tessera:n_bands"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "emb:dimensions",
+            0
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json"
+      },
+      "relation": "same",
+      "note": "Number of embedding channels in a TESSERA zone group."
+    },
+    {
+      "id": "provenance-software",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/BioImageTools/zarr-convention-provenance/refs/tags/v0.2.0/schema.json",
+        "path": [
+          "attributes",
+          "provenance:steps",
+          "*",
+          "software"
+        ],
+        "nodes": "any"
+      },
+      "stac": {
+        "paths": [
+          [
+            "processing:software"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/processing/v1.3.0/schema.json"
+      },
+      "relation": "related",
+      "note": "Software and versions that produced the data (`provenance:steps` lists ordered steps; `processing:software` maps names to versions)."
+    },
+    {
+      "id": "lan-default-locale",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json",
+        "path": [
+          "attributes",
+          "lan:defaultLocale"
+        ],
+        "nodes": "any"
+      },
+      "stac": {
+        "paths": [
+          [
+            "language"
+          ]
+        ],
+        "in": [
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/language/v1.0.0/schema.json"
+      },
+      "relation": "related",
+      "note": "`lan` encodes ISO 19115-1 `PT_Locale` (ISO 639-2/3 alpha-3 language code); STAC Language uses BCP 47."
+    },
+    {
+      "id": "lan-other-locale",
+      "embedded": {
+        "schema": "https://raw.githubusercontent.com/R-CF/zarr_convention_lan/refs/tags/v1.0.0/schema.json",
+        "path": [
+          "attributes",
+          "lan:otherLocale"
+        ],
+        "nodes": "any"
+      },
+      "stac": {
+        "paths": [
+          [
+            "languages"
+          ]
+        ],
+        "in": [
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/language/v1.0.0/schema.json"
+      },
+      "relation": "related",
+      "note": "`lan` stores inline multilingual `PT_FreeText` values inside one node; STAC Language links alternate per-language documents."
+    },
+    {
+      "id": "zarr-missing-value",
+      "embedded": {
+        "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/missing-value/v0.1.0/schema.json",
+        "path": [
+          "attributes",
+          "missing_value"
+        ],
+        "nodes": [
+          "array"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "nodata"
+          ],
+          [
+            "bands",
+            0,
+            "nodata"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ]
+      },
+      "relation": "converted",
+      "conversion": "number",
+      "note": "Sentinel value marking missing or invalid elements."
+    },
+    {
+      "id": "georvq-output-dtype",
+      "embedded": {
+        "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/georvq/v0.5.0/schema.json",
+        "path": [
+          "attributes",
+          "georvq",
+          "output",
+          "dtype"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "data_type"
+          ],
+          [
+            "bands",
+            0,
+            "data_type"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ]
+      },
+      "relation": "same",
+      "note": "Data type of the decoded output array returned by `georvq`."
+    },
+    {
+      "id": "georvq-output-nodata",
+      "embedded": {
+        "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/georvq/v0.5.0/schema.json",
+        "path": [
+          "attributes",
+          "georvq",
+          "output",
+          "nodata"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "nodata"
+          ],
+          [
+            "bands",
+            0,
+            "nodata"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ]
+      },
+      "relation": "converted",
+      "conversion": "number",
+      "note": "Nodata value returned at invalid pixels when decoding the store."
+    },
+    {
+      "id": "georvq-output-count",
+      "embedded": {
+        "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/georvq/v0.5.0/schema.json",
+        "path": [
+          "attributes",
+          "georvq",
+          "output",
+          "count"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "emb:dimensions",
+            0
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json"
+      },
+      "relation": "same",
+      "note": "Number of decoded embedding channels or bands."
+    },
+    {
+      "id": "georvq-product-epsg",
+      "embedded": {
+        "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/georvq/v0.5.0/schema.json",
+        "path": [
+          "attributes",
+          "georvq",
+          "product",
+          "epsg"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "proj:code"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
+      },
+      "relation": "converted",
+      "conversion": "epsg-code",
+      "note": "Integer EPSG code of the encoded product's CRS."
+    },
+    {
+      "id": "georvq-product-transform",
+      "embedded": {
+        "schema": "https://hamk-uas.github.io/stac-schema-explorer/schemas/georvq/v0.5.0/schema.json",
+        "path": [
+          "attributes",
+          "georvq",
+          "product",
+          "transform"
+        ],
+        "nodes": [
+          "group"
+        ]
+      },
+      "stac": {
+        "paths": [
+          [
+            "proj:transform"
+          ]
+        ],
+        "in": [
+          "asset",
+          "document"
+        ],
+        "schema": "https://stac-extensions.github.io/projection/v2.1.0/schema.json"
+      },
+      "relation": "same",
+      "note": "North-up six-element affine transform `[a, b, c, d, e, f]` of the product grid."
     }
   ]
 }

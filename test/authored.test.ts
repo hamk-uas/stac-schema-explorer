@@ -147,10 +147,15 @@ describe('registry', () => {
         }
     });
 
+    const cmoProperty = (schema: Schema, path: string) =>
+        getPointer(schema, `/$defs/conventionMetadata/properties/${path}`)
+        ?? getPointer(schema, `/$defs/convention_metadata/properties/${path}`)
+        ?? getPointer(schema, `/definitions/conventionMetadata/properties/${path}`);
+
     it('identifies Zarr conventions by the UUID their schema declares', () => {
         for (const convention of registry.conventions.filter((c) => c.kind === 'zarr-convention')) {
             const schema = read(convention.versions[0]!.schema);
-            expect(getPointer(schema, '/$defs/conventionMetadata/properties/uuid/const')).toBe(convention.declaration?.zarrConventions?.uuid);
+            expect(cmoProperty(schema, 'uuid/const')).toBe(convention.declaration?.zarrConventions?.uuid);
         }
     });
 
@@ -159,11 +164,12 @@ describe('registry', () => {
             for (const version of convention.versions) {
                 const schema = read(version.schema);
                 const expected = version.declaredSchema ?? version.schema;
-                const declared = getPointer(schema, '/$defs/conventionMetadata/properties/schema_url/const');
-                // A schema declares its URL as a constant, or as a pattern of its releases (R-CF conventions).
-                const pattern = getPointer(schema, '/$defs/conventionMetadata/properties/schema_url/pattern');
+                const declared = cmoProperty(schema, 'schema_url/const');
+                // A schema declares its URL as a constant, as a pattern of its releases (R-CF conventions), or leaves schema_url unconstrained (bytes-attributes, non-finite-attributes).
+                const pattern = cmoProperty(schema, 'schema_url/pattern');
                 if (declared !== undefined) expect(declared, `${convention.id} ${version.version}`).toBe(expected);
-                else expect(new RegExp(pattern).test(expected), `${convention.id} ${version.version}`).toBe(true);
+                else if (pattern !== undefined) expect(new RegExp(pattern as string).test(expected), `${convention.id} ${version.version}`).toBe(true);
+                else expect(cmoProperty(schema, 'schema_url/type'), `${convention.id} ${version.version}`).toBe('string');
             }
         }
     });

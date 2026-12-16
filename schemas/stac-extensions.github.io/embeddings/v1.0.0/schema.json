@@ -1,0 +1,434 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json",
+  "title": "Embedding Extension",
+  "description": "STAC Embedding Extension for STAC Collections, Items and Assets.",
+  "type": "object",
+  "required": [
+    "stac_extensions",
+    "type"
+  ],
+  "properties": {
+    "stac_extensions": {
+      "type": "array",
+      "contains": {
+        "const": "https://stac-extensions.github.io/embeddings/v1.0.0/schema.json"
+      }
+    },
+    "type": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "Collection",
+          "title": "Collection"
+        },
+        {
+          "const": "Feature",
+          "title": "Item (GeoJSON Feature)"
+        }
+      ]
+    },
+    "assets": {
+      "$comment": "This validates the fields in Item Assets, but does not require them.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/fieldsAndBands"
+      }
+    },
+    "assetTemplates": {
+      "$comment": "This validates the fields in asset templates, remove this if not applicable.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/fieldsAndBands"
+      }
+    },
+    "linkTemplates": {
+      "$comment": "This validates the fields in link templates, remove this if not applicable.",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/fields"
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$comment": "This validates the fields in the item properties, remove this if not applicable.",
+      "type": "object",
+      "required": [
+        "type",
+        "properties"
+      ],
+      "properties": {
+        "type": {
+          "const": "Feature"
+        },
+        "properties": {
+          "$ref": "#/definitions/fieldsAndBands"
+        }
+      },
+      "anyOf": [
+        {
+          "$comment": "Fields in Item properties",
+          "properties": {
+            "properties": {
+              "$ref": "#/definitions/require_fields"
+            }
+          }
+        },
+        {
+          "$comment": "Fields in an Item asset",
+          "required": [
+            "assets"
+          ],
+          "properties": {
+            "assets": {
+              "type": "object",
+              "not": {
+                "additionalProperties": {
+                  "not": {
+                    "$ref": "#/definitions/require_fields"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "$comment": "This is the schema for top-level fields and item assets in STAC Collections, remove this fully or in parts if not applicable.",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "Collection"
+        },
+        "summaries": {
+          "$ref": "#/definitions/summaries"
+        },
+        "item_assets": {
+          "$comment": "This validates the fields in item assets, remove this if not applicable.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/fieldsAndBands"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/fieldsAndBands"
+        }
+      ],
+      "anyOf": [
+        {
+          "$comment": "Top-level fields in a Collection",
+          "$ref": "#/definitions/require_fields"
+        },
+        {
+          "$comment": "Fields in a Collection asset",
+          "required": [
+            "assets"
+          ],
+          "properties": {
+            "assets": {
+              "type": "object",
+              "not": {
+                "additionalProperties": {
+                  "not": {
+                    "$ref": "#/definitions/require_fields"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Fields in item_assets",
+          "required": [
+            "item_assets"
+          ],
+          "properties": {
+            "item_assets": {
+              "type": "object",
+              "not": {
+                "additionalProperties": {
+                  "not": {
+                    "$ref": "#/definitions/require_fields"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "definitions": {
+    "emb:stride": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "title": "Stride",
+      "description": "Step between the origins of neighboring chips in pixels as `[row_stride, col_stride]`. When `stride < chip_size`, chips overlap."
+    },
+    "emb:chip_size": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "title": "Chip Size",
+      "description": "Chip size in pixels as `[height, width]`."
+    },
+    "emb:dimensions": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 1,
+      "title": "Dimensions",
+      "description": "Embedding dimensions as an array of sizes, e.g. `[768]` for a single 768-dimensional vector."
+    },
+    "emb:type": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "pixel",
+          "title": "Pixel",
+          "description": "Dense, per-pixel embeddings preserving full spatial detail."
+        },
+        {
+          "const": "chip",
+          "title": "Chip",
+          "description": "One embedding vector per spatial tile/chip."
+        }
+      ],
+      "title": "Type",
+      "description": "Embedding type: `pixel` or `chip`."
+    },
+    "emb:grid_id": {
+      "type": "string",
+      "title": "Grid ID",
+      "description": "Grid system the chips are aligned to, using Grid Extension designations."
+    },
+    "emb:temporal_period": {
+      "type": "string",
+      "pattern": "^P(?!$)(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?(T(?=\\d)(\\d+H)?(\\d+M)?(\\d+(\\.\\d+)?S)?)?$",
+      "title": "Temporal Period",
+      "description": "Temporal compositing period as an ISO 8601 duration (e.g. `P1Y`, `P3M`)."
+    },
+    "emb:quantization_method": {
+      "type": "string",
+      "title": "Quantization Method",
+      "description": "Quantization method (e.g. `linear`)."
+    },
+    "emb:original_data_type": {
+      "type": "string",
+      "oneOf": [
+        {
+          "const": "int8",
+          "title": "int8"
+        },
+        {
+          "const": "int16",
+          "title": "int16"
+        },
+        {
+          "const": "int32",
+          "title": "int32"
+        },
+        {
+          "const": "int64",
+          "title": "int64"
+        },
+        {
+          "const": "uint8",
+          "title": "uint8"
+        },
+        {
+          "const": "uint16",
+          "title": "uint16"
+        },
+        {
+          "const": "uint32",
+          "title": "uint32"
+        },
+        {
+          "const": "uint64",
+          "title": "uint64"
+        },
+        {
+          "const": "float16",
+          "title": "float16"
+        },
+        {
+          "const": "float32",
+          "title": "float32"
+        },
+        {
+          "const": "float64",
+          "title": "float64"
+        },
+        {
+          "const": "cint16",
+          "title": "cint16"
+        },
+        {
+          "const": "cint32",
+          "title": "cint32"
+        },
+        {
+          "const": "cfloat32",
+          "title": "cfloat32"
+        },
+        {
+          "const": "cfloat64",
+          "title": "cfloat64"
+        }
+      ],
+      "title": "Original Data Type",
+      "description": "Data type before quantization. Uses the same data type values as `data_type`."
+    },
+    "fields": {
+      "$comment": "Add your new fields here. Don't require them here as they would be required in all places where we reference the fields as possibly allowed.",
+      "type": "object",
+      "properties": {
+        "emb:stride": {
+          "$ref": "#/definitions/emb:stride"
+        },
+        "emb:chip_size": {
+          "$ref": "#/definitions/emb:chip_size"
+        },
+        "emb:dimensions": {
+          "$ref": "#/definitions/emb:dimensions"
+        },
+        "emb:type": {
+          "$ref": "#/definitions/emb:type"
+        },
+        "emb:grid_id": {
+          "$ref": "#/definitions/emb:grid_id"
+        },
+        "emb:temporal_period": {
+          "$ref": "#/definitions/emb:temporal_period"
+        },
+        "emb:quantization_method": {
+          "$ref": "#/definitions/emb:quantization_method"
+        },
+        "emb:original_data_type": {
+          "$ref": "#/definitions/emb:original_data_type"
+        }
+      },
+      "patternProperties": {
+        "^(?!emb:)": {}
+      },
+      "additionalProperties": false
+    },
+    "fieldsAndBands": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/fields"
+        },
+        {
+          "properties": {
+            "bands": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/fields"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "summaries": {
+      "$comment": "These are examples summaries that allows lists, ranges and JSON schemas, depending on how it makes sense for the individual data types of the fields. Validation only works for lists and ranges. JSON Schema (type: object) can always be provided for fields, but the corresponding schema for lists (type: array and items) and ranges (properties) should only be provided if it actually makes sense.",
+      "type": "object",
+      "properties": {
+        "emb:stride": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/emb:stride"
+          },
+          "title": "Stride",
+          "description": "Step between the origins of neighboring chips in pixels as `[row_stride, col_stride]`. When `stride < chip_size`, chips overlap."
+        },
+        "emb:chip_size": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/emb:chip_size"
+          },
+          "title": "Chip Size",
+          "description": "Chip size in pixels as `[height, width]`."
+        },
+        "emb:dimensions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/emb:dimensions"
+          },
+          "title": "Dimensions",
+          "description": "Embedding dimensions as an array of sizes, e.g. `[768]` for a single 768-dimensional vector."
+        },
+        "emb:type": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/emb:type"
+          },
+          "title": "Type",
+          "description": "Embedding type: `pixel` or `chip`."
+        },
+        "emb:grid_id": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/emb:grid_id"
+          },
+          "title": "Grid ID",
+          "description": "Grid system the chips are aligned to, using Grid Extension designations."
+        },
+        "emb:temporal_period": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/emb:temporal_period"
+          },
+          "title": "Temporal Period",
+          "description": "Temporal compositing period as an ISO 8601 duration (e.g. `P1Y`, `P3M`)."
+        },
+        "emb:quantization_method": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/emb:quantization_method"
+          },
+          "title": "Quantization Method",
+          "description": "Quantization method (e.g. `linear`)."
+        },
+        "emb:original_data_type": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/emb:original_data_type"
+          },
+          "title": "Original Data Type",
+          "description": "Data type before quantization. Uses the same data type values as `data_type`."
+        }
+      },
+      "patternProperties": {
+        "^(?!emb:)": {}
+      },
+      "additionalProperties": false
+    },
+    "require_fields": {
+      "$comment": "emb:type and emb:dimensions are required wherever the extension is used.",
+      "required": [
+        "emb:type",
+        "emb:dimensions"
+      ]
+    }
+  }
+}

@@ -369,6 +369,75 @@ class TypeProbe {
         }
     }
 
+    /**
+     * Satisfies extensions that require fields in several objects at once (such as MLM Items, which require fields in
+     * `properties` and a `mlm:model` asset with `mlm:artifact_type` simultaneously): follows validator errors step by step,
+     * committing only when all passing schemas accept the result, so subsequent rounds can probe remaining fields normally.
+     */
+    seedCrossLocation(source: Source): boolean {
+        if (source.key === CORE || this.passing.get(source.key) || this.placements.some((p) => p.source === source.key)) return false;
+        const validator = source.validators[this.type]!;
+        const snapshot = structuredClone(this.doc);
+        const seeded: { location: string; field: string; value: Json }[] = [];
+        const locations = new Set(objectLocations(this.doc).filter(isProbeableLocation));
+        for (let step = 0; step < 12; step++) {
+            if (validator(this.doc) === true) break;
+            const errors = validator.errors ?? [];
+            if (errors.some((e) => e.instancePath === '/type' && (e.keyword === 'enum' || e.keyword === 'const'))) break;
+            let progressed = false;
+            for (const err of errors) {
+                if (err.keyword === 'required') {
+                    const missing = (err.params as { missingProperty?: string }).missingProperty;
+                    const holder = missing && locations.has(err.instancePath) ? getAt(this.doc, err.instancePath) : undefined;
+                    const sample = missing ? source.samples.get(missing)?.[0] : undefined;
+                    if (missing && isObject(holder) && !(missing in holder) && sample !== undefined) {
+                        holder[missing] = structuredClone(sample);
+                        seeded.push({ location: err.instancePath, field: missing, value: sample });
+                        progressed = true;
+                        break;
+                    }
+                }
+                const split = /^(\/.*)\/([^/]+)$/.exec(err.instancePath);
+                const loc = split?.[1] ?? '';
+                const field = split?.[2];
+                const holder = field && locations.has(loc) ? getAt(this.doc, loc) : undefined;
+                const sample = field ? source.samples.get(field)?.[0] : undefined;
+                if (field && isObject(holder) && sample !== undefined && JSON.stringify(holder[field]) !== JSON.stringify(sample)) {
+                    holder[field] = structuredClone(sample);
+                    if (!seeded.some((s) => s.location === loc && s.field === field)) seeded.push({ location: loc, field, value: sample });
+                    progressed = true;
+                    break;
+                }
+                // Asset role requirement (`AssetModelRoleMinimumOneDefinition`) blamed at `/assets`.
+                if (err.instancePath === '/assets' && locations.has('/assets/data') && source.samples.has('roles')) {
+                    const asset = getAt(this.doc, '/assets/data');
+                    const roles = source.samples.get('roles')![0];
+                    if (isObject(asset) && JSON.stringify(asset.roles) !== JSON.stringify(roles)) {
+                        asset.roles = structuredClone(roles);
+                        if (!seeded.some((s) => s.location === '/assets/data' && s.field === 'roles')) seeded.push({ location: '/assets/data', field: 'roles', value: roles });
+                        progressed = true;
+                        break;
+                    }
+                }
+            }
+            if (!progressed) break;
+        }
+        const ok = validator(this.doc) === true && this.sources.every((other) => other === source || !this.passing.get(other.key) || this.validate(other));
+        if (!ok || seeded.length === 0) {
+            Object.keys(this.doc).forEach((k) => delete this.doc[k]);
+            Object.assign(this.doc, snapshot);
+            return false;
+        }
+        for (const { location, field } of seeded) {
+            if (!this.placements.some((p) => p.source === source.key && p.location === location && p.field === field)) {
+                this.placements.push({ source: source.key, field, location, kind: 'validated' });
+            }
+        }
+        this.passing.set(source.key, true);
+        this.inert.clear();
+        return true;
+    }
+
     finish(stacVersion: string, store: SchemaStore): TypeTemplate {
         const used = new Set(this.placements.map((p) => p.source));
         const applicable = this.sources.filter((s) => s.key === CORE || used.has(s.key));
@@ -425,6 +494,9 @@ export async function probe(
                     await new Promise((resolve) => setTimeout(resolve, 0));
                 }
                 typeProbe.probeLocation(source, location);
+            }
+            if (round === 0) {
+                for (const source of usable) typeProbe.seedCrossLocation(source);
             }
         }
         templates[type] = typeProbe.finish(stacVersion, store);

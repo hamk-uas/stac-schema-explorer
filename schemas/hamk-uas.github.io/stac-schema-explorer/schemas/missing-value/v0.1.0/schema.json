@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hamk-uas.github.io/stac-schema-explorer/schemas/missing-value/v0.1.0/schema.json",
+  "title": "Missing Value Convention",
+  "description": "Zarr array node declaring the Missing Value convention (https://github.com/zarr-conventions/missing_value), which specifies an undefined/invalid sentinel distinct from `fill_value` (uninitialized chunk fill). Upstream's `v0.1.0` schema predates the `zarr_conventions` array specification and keys metadata directly under the convention UUID. Unofficial JSON Schema authored by hamk-uas/stac-schema-explorer to document and check metadata embedded in data files; it is not published or endorsed by the maintainers of the format or convention.",
+  "type": "object",
+  "required": [
+    "zarr_format",
+    "node_type",
+    "attributes"
+  ],
+  "properties": {
+    "zarr_format": {
+      "title": "Zarr format",
+      "description": "Zarr format version.",
+      "type": "integer"
+    },
+    "node_type": {
+      "title": "Node type",
+      "description": "Type of Zarr node (`missing_value` applies to arrays only).",
+      "oneOf": [
+        {
+          "const": "array",
+          "title": "Array"
+        }
+      ]
+    },
+    "attributes": {
+      "title": "Attributes",
+      "description": "Zarr array attributes carrying the missing-value sentinel.",
+      "type": "object",
+      "required": [
+        "zarr_conventions",
+        "missing_value"
+      ],
+      "properties": {
+        "zarr_conventions": {
+          "title": "Declared conventions",
+          "description": "Array of convention metadata objects.",
+          "type": "array",
+          "contains": {
+            "$ref": "#/$defs/conventionMetadata"
+          }
+        },
+        "missing_value": {
+          "title": "Missing value sentinel",
+          "description": "Sentinel value marking undefined, invalid or missing elements, encoded using the same rules as Zarr `fill_value` for the array's `data_type`.",
+          "type": [
+            "number",
+            "string",
+            "boolean",
+            "object",
+            "array"
+          ]
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "conventionMetadata": {
+      "title": "Convention metadata",
+      "description": "Missing Value convention metadata object for use in `zarr_conventions`.",
+      "type": "object",
+      "properties": {
+        "schema_url": {
+          "title": "Schema URL",
+          "description": "URL to the JSON Schema definition for this convention.",
+          "type": "string",
+          "const": "https://raw.githubusercontent.com/zarr-experimental/missing_value/refs/tags/v0.1.0/schema.json"
+        },
+        "spec_url": {
+          "title": "Specification URL",
+          "description": "URL to the full specification document.",
+          "type": "string",
+          "const": "https://github.com/zarr-conventions/missing_value/blob/v0.1.0/README.md"
+        },
+        "uuid": {
+          "title": "Convention UUID",
+          "description": "UUID that permanently identifies this convention.",
+          "type": "string",
+          "const": "78691ef5-ff17-4c55-98ca-a57f0e9d50bd"
+        },
+        "name": {
+          "title": "Convention name",
+          "description": "Human-readable name of the convention (`missing_value`).",
+          "type": "string",
+          "const": "missing_value"
+        },
+        "description": {
+          "title": "Convention description",
+          "description": "Brief description of the convention.",
+          "type": "string"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "schema_url"
+          ]
+        },
+        {
+          "required": [
+            "spec_url"
+          ]
+        },
+        {
+          "required": [
+            "uuid"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

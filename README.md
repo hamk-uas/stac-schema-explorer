@@ -42,7 +42,7 @@ issues, pull requests, RFCs and documentation.
     with openEO) or added by `name@version` (short for `https://stac-extensions.github.io/<name>/v<version>/schema.json`)
     or any JSON Schema URL.
   - **Data conventions** are the data-file counterparts of STAC extensions, grouped by kind: Zarr conventions, attribute
-    conventions (CF, ACDD, UNC), format extensions (GeoTIFF) and tool conventions (GDAL, xarray, EOPF).
+    conventions (CF, ACDD, UNC), format extensions (GeoTIFF) and tool conventions (GDAL, xarray, EOPF, georvq).
   - Clicking a selected schema's name highlights its fields everywhere (dimming others) and opens its **Schema
     information** panel. Sidebar panel collapse states and pane widths are persisted locally; the app follows the
     system's light or dark colour scheme.
@@ -164,9 +164,9 @@ standards apart from schemas authored by this project or fetched from external U
 
 | Category | UI badge | What it covers | How it is constructed | Validation equivalence |
 | --- | --- | --- | --- | --- |
-| **Official (enriched copy)** | `official schema` | STAC core (`1.0.0`, `1.1.0`), all quick-select STAC extensions, and published Zarr conventions (`proj`, `spatial`, `multiscales`, `stac`, `nz`, `cs`, `ref`, `geolocation`, `license`, `uom`) | Pristine originals in [upstream/](upstream); reviewed copies in [schemas/](schemas) add `title`, `description`, and titled `oneOf` constant lists from upstream READMEs (Apache-2.0) and [stac-utils/stac-fields](https://github.com/stac-utils/stac-fields). | Automated tests prove identical validation to upstream. |
-| **Unmodified dependencies** | *(referenced internally)* | GeoJSON, PROJJSON, and transitive convention versions (e.g. `geolocation` `v1.1.0` referenced by `cs`) | Vendored verbatim in [upstream/](upstream) and [schemas/](schemas) so `$ref` resolution works offline. | Byte-for-byte validation match with upstream. |
-| **Unofficial (authored here)** | `unofficial schema` | Formats and conventions that publish no official JSON Schema: Zarr v3/v2, netCDF, TIFF, CF (`1.13`), ACDD (`1.3`), UNC (`draft-v0.2`, `v0.1`), GeoTIFF (`1.1`), GDAL, xarray, EOPF | Hand-authored under [schemas/hamk-uas.github.io/stac-schema-explorer/schemas/](schemas/hamk-uas.github.io/stac-schema-explorer/schemas) from the respective specifications (CF 1.13 Appendices A & F CC0-1.0; others summarised in our own words with links). | Best-effort model of the specification; clearly labelled unofficial. |
+| **Official (enriched copy)** | `official schema` | STAC core (`1.0.0`, `1.1.0`), all quick-select STAC extensions, and published Zarr conventions (`proj`, `spatial`, `multiscales`, `stac`, `nz`, `cs`, `ref`, `geolocation`, `lan`, `links-references`, `bytes-attributes`, `non-finite-attributes`, `coords`, `provenance`, `geoemb`, `tessera`, `license`, `uom`) | Pristine originals in [upstream/](upstream); reviewed copies in [schemas/](schemas) add `title`, `description`, and titled `oneOf` constant lists from upstream READMEs (Apache-2.0) and [stac-utils/stac-fields](https://github.com/stac-utils/stac-fields). | Automated tests prove identical validation to upstream. |
+| **Unmodified dependencies** | *(referenced internally)* | GeoJSON, PROJJSON, ISO 19115-4 `mdj`, and transitive extension/convention versions (e.g. `geolocation` `v1.1.0` referenced by `cs`) | Vendored verbatim in [upstream/](upstream) and [schemas/](schemas) so `$ref` resolution works offline. | Byte-for-byte validation match with upstream. |
+| **Unofficial (authored here)** | `unofficial schema` | Formats and conventions without a node-level official JSON Schema: Zarr v3/v2, netCDF, TIFF, CF (`1.13`), ACDD (`1.3`), UNC (`draft-v0.2`, `v0.1`), GeoTIFF (`1.1`), GDAL, xarray, EOPF, georvq (`0.5`), and node-level schemas for Zarr `inline-array`, `missing_value` and `seamless` | Hand-authored under [schemas/hamk-uas.github.io/stac-schema-explorer/schemas/](schemas/hamk-uas.github.io/stac-schema-explorer/schemas) from the respective specifications (CF 1.13 Appendices A & F CC0-1.0; others summarised in our own words with links). | Best-effort model of the specification; clearly labelled unofficial. |
 | **External URL (fetched live)** | `external URL` | Any custom, draft/PR, or unvendored schema URL added via the sidebar, `?ext=`/`?conv=`, or a document's `stac_extensions` | Fetched directly in the browser from its `https://` URL at runtime and used as published (no enrichment). | Exact schema as published at that URL. |
 
 ### Enriched STAC & Zarr convention schemas
@@ -177,7 +177,14 @@ pristine originals in [upstream/](upstream):
 
 - **STAC core** (`1.0.0`, `1.1.0`) and the **quick-select STAC extensions**
 - **Zarr conventions:** `proj`, `spatial`, `multiscales`, `stac`, `nz` ([zarr-conventions](https://github.com/zarr-conventions));
-  `cs`, `ref`, `geolocation` ([R-CF](https://github.com/R-CF)); `license`, `uom` ([clbarnes](https://github.com/clbarnes))
+  `cs`, `ref`, `geolocation`, `lan` ([R-CF](https://github.com/R-CF));
+  `links-references`, `bytes-attributes`, `non-finite-attributes` ([hdmf-dev](https://github.com/hdmf-dev));
+  `coords` ([christophenoel](https://github.com/christophenoel/zarr-coords));
+  `provenance` ([BioImageTools](https://github.com/BioImageTools/zarr-convention-provenance));
+  `geoemb` ([geo-embeddings](https://github.com/geo-embeddings/embeddings-zarr-convention));
+  `tessera` ([ucam-eo](https://github.com/ucam-eo/zarr-convention-tessera));
+  `license`, `uom` ([clbarnes](https://github.com/clbarnes)) — plus authored node-level schemas for
+  `inline-array`, `missing_value`, `seamless`, and `georvq` ([earth-compress/georvq](https://github.com/earth-compress/georvq))
 
 Tests ([test/vendored.test.ts](test/vendored.test.ts)) verify that every enriched copy validates identically to its
 upstream original, preserves upstream annotations, documents every field, and lists each allowed value once. Texts are

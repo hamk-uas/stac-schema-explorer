@@ -8,8 +8,8 @@
       "url": "https://gdal.org",
       "pypi": "GDAL",
       "checked": {
-        "date": "2026-10-30",
-        "release": "3.13.3",
+        "date": "2026-12-16",
+        "release": "3.13.4",
         "source": "https://gdal.org/en/stable/"
       },
       "description": "The raster and vector library underneath most geospatial software. What it reads and writes depends on the driver of each format: its claims are those of its drivers.",
@@ -386,7 +386,7 @@
       "url": "https://rasterio.readthedocs.io",
       "pypi": "rasterio",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "release": "1.5.2",
         "source": "https://rasterio.readthedocs.io/en/stable/intro.html"
       },
@@ -403,7 +403,7 @@
       "url": "https://xarray.dev",
       "pypi": "xarray",
       "checked": {
-        "date": "2026-12-04",
+        "date": "2026-12-16",
         "release": "2026.12.0",
         "source": "https://docs.xarray.dev/en/stable/"
       },
@@ -541,7 +541,7 @@
       "url": "https://unidata.github.io/netcdf4-python/",
       "pypi": "netCDF4",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "release": "1.7.5.1.post1",
         "source": "https://unidata.github.io/netcdf4-python/"
       },
@@ -598,7 +598,7 @@
       "url": "https://corteva.github.io/rioxarray",
       "pypi": "rioxarray",
       "checked": {
-        "date": "2026-12-04",
+        "date": "2026-12-16",
         "release": "0.25.2",
         "source": "https://github.com/corteva/rioxarray/blob/master/docs/history.rst"
       },
@@ -777,7 +777,7 @@
       "url": "https://obsarray.readthedocs.io",
       "pypi": "obsarray",
       "checked": {
-        "date": "2026-11-05",
+        "date": "2026-12-16",
         "release": "1.1",
         "source": "https://github.com/comet-toolkit/obsarray/releases"
       },
@@ -1154,7 +1154,7 @@
       "url": "https://stackstac.readthedocs.io",
       "pypi": "stackstac",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "release": "0.5.1",
         "source": "https://github.com/gjoseph92/stackstac/tree/main/stackstac"
       },
@@ -1283,7 +1283,7 @@
       "url": "https://odc-stac.readthedocs.io",
       "pypi": "odc-stac",
       "checked": {
-        "date": "2026-10-30",
+        "date": "2026-12-16",
         "release": "0.5.3",
         "source": "https://github.com/opendatacube/odc-stac/tree/develop/odc/stac"
       },
@@ -1417,8 +1417,8 @@
       "url": "https://cogeotiff.github.io/rio-tiler/",
       "pypi": "rio-tiler",
       "checked": {
-        "date": "2026-12-04",
-        "release": "9.4.16",
+        "date": "2026-12-16",
+        "release": "9.6.1",
         "source": "https://github.com/cogeotiff/rio-tiler/tree/main/rio_tiler"
       },
       "description": "Reads map tiles and previews from rasters with rasterio; its STAC reader (used by TiTiler) combines the assets of an Item.",
@@ -1498,6 +1498,87 @@
             }
           ],
           "source": "https://github.com/cogeotiff/rio-tiler/blob/main/README.md"
+        }
+      ]
+    },
+    {
+      "id": "georvq",
+      "title": "georvq",
+      "layer": "package",
+      "url": "https://github.com/earth-compress/georvq",
+      "checked": {
+        "date": "2026-12-16",
+        "release": "ae-v2.0.0",
+        "source": "https://github.com/earth-compress/georvq/blob/3f026af45414805fcdcf54d6e6a5601eb9f5d55b/georvq/inference/records.py"
+      },
+      "description": "Pyramidal residual-VQ (RVQ) neural codec for geospatial embeddings (AlphaEarth, TESSERA) and imagery: writes packed code records into plain Zarr v3 sharded arrays and fetches external codebooks and decoder weights referenced by `georvq.codec.release`.",
+      "uses": [
+        "rasterio"
+      ],
+      "supports": [
+        {
+          "format": "zarr-v3",
+          "read": "interpret",
+          "write": "write",
+          "note": "Writes and reads packed `uint8` record arrays (`base`, `sharding_indexed` tier arrays, `quality/<decoder_id>`) and boolean `mask` via zarr-python 3.3+.",
+          "source": "https://github.com/earth-compress/georvq/blob/3f026af45414805fcdcf54d6e6a5601eb9f5d55b/georvq/inference/records.py"
+        },
+        {
+          "convention": "georvq",
+          "read": "interpret",
+          "write": "write",
+          "note": "Reads and writes the `georvq` codec/layout header (verifying `bitstream_id` and resolving external weight bundles via `codec.release`), `georvq_aux`, `georvq_quality` and `georvq_asset`.",
+          "source": "https://github.com/earth-compress/georvq/blob/3f026af45414805fcdcf54d6e6a5601eb9f5d55b/georvq/inference/store_codec.py"
+        },
+        {
+          "convention": "proj",
+          "fields": [
+            [
+              "attributes",
+              "proj:code"
+            ],
+            [
+              "attributes",
+              "proj:wkt2"
+            ]
+          ],
+          "formats": [
+            "zarr-v3"
+          ],
+          "write": "write",
+          "note": "Written on the root group, `mask` and window-grid code arrays from the product's EPSG code and CRS WKT.",
+          "source": "https://github.com/earth-compress/georvq/blob/3f026af45414805fcdcf54d6e6a5601eb9f5d55b/georvq/inference/records.py"
+        },
+        {
+          "convention": "spatial",
+          "fields": [
+            [
+              "attributes",
+              "spatial:dimensions"
+            ],
+            [
+              "attributes",
+              "spatial:shape"
+            ],
+            [
+              "attributes",
+              "spatial:transform"
+            ],
+            [
+              "attributes",
+              "spatial:bbox"
+            ],
+            [
+              "attributes",
+              "spatial:registration"
+            ]
+          ],
+          "formats": [
+            "zarr-v3"
+          ],
+          "write": "write",
+          "note": "Pixel-grid spatial attributes on the root group and `mask`, and window-grid spatial attributes on code arrays.",
+          "source": "https://github.com/earth-compress/georvq/blob/3f026af45414805fcdcf54d6e6a5601eb9f5d55b/georvq/inference/records.py"
         }
       ]
     }
