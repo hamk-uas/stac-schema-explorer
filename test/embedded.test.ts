@@ -445,4 +445,64 @@ describe('embedded placement probing', () => {
         expect(await validateNode(store, { zarr_format: 3, node_type: 'group', attributes: {} }, `${B}zarr/v3/schema.json`, [])).toEqual([]);
         expect(await validateNode(store, { zarr_format: 3, node_type: 'group', shape: [1], attributes: {} }, `${B}zarr/v3/schema.json`, [])).not.toEqual([]);
     });
+
+    it('probes external custom Zarr v3 convention URLs across group and array nodes and narrows formats', async () => {
+        const CUSTOM = 'https://example.org/conventions/demo/v0.1/schema.json';
+        const customSchema: JsonObject = {
+            $schema: 'https://json-schema.org/draft/2020-12/schema',
+            $id: CUSTOM,
+            title: 'Demo Convention',
+            description: 'Custom Zarr v3 convention placing different required fields on groups and arrays.',
+            type: 'object',
+            required: ['zarr_format', 'node_type', 'attributes'],
+            properties: {
+                zarr_format: { const: 3 },
+                node_type: { enum: ['group', 'array'] },
+                attributes: {
+                    type: 'object',
+                    required: ['zarr_conventions'],
+                    properties: {
+                        zarr_conventions: { type: 'array', contains: { $ref: '#/$defs/conventionMetadata' } },
+                        'demo:group_param': { type: 'string', examples: ['ok'] },
+                        'demo:role': { type: 'string', oneOf: [{ const: 'primary', title: 'Primary' }] },
+                    },
+                },
+            },
+            allOf: [
+                {
+                    if: { properties: { node_type: { const: 'group' } }, required: ['node_type'] },
+                    then: { properties: { attributes: { properties: { 'demo:role': false }, required: ['demo:group_param'] } } },
+                },
+                {
+                    if: { properties: { node_type: { const: 'array' } }, required: ['node_type'] },
+                    then: { properties: { attributes: { properties: { 'demo:group_param': false }, required: ['demo:role'] } } },
+                },
+            ],
+            $defs: {
+                conventionMetadata: {
+                    type: 'object',
+                    properties: {
+                        uuid: { const: '00000000-0000-4000-8000-000000000001' },
+                        schema_url: { const: CUSTOM },
+                        spec_url: { const: 'https://example.org/conventions/demo/README.md' },
+                        name: { const: 'demo:' },
+                    },
+                    required: ['uuid'],
+                    additionalProperties: false,
+                },
+            },
+        };
+        const { SchemaStore } = await import('../src/lib/schemas');
+        const { fixtureFetch } = await import('./helpers');
+        const store = new SchemaStore(async (u) => (u === CUSTOM ? customSchema : fixtureFetch(u)));
+        const result = await probeEmbedded(store, [CUSTOM]);
+        const src = result.sources.find((s) => s.key === CUSTOM)!;
+        expect(src.title).toBe('Demo');
+        expect(src.version).toBe('0.1');
+        expect(src.specification).toBe('https://example.org/conventions/demo/README.md');
+        expect(src.formats).toEqual(['zarr-v3']);
+        expect(result.nodes.map((n) => n.key)).toEqual(['zarr-v3:group', 'zarr-v3:array']);
+        expect(result.nodes.find((n) => n.key === 'zarr-v3:group')!.placements.filter((p) => p.source === CUSTOM).map((p) => p.field)).toEqual(['demo:group_param']);
+        expect(result.nodes.find((n) => n.key === 'zarr-v3:array')!.placements.filter((p) => p.source === CUSTOM).map((p) => p.field)).toEqual(['demo:role']);
+    });
 });

@@ -28,8 +28,10 @@ function activeUrl(convention: KnownConvention): string | undefined {
 
 function label(url: string) {
     const known = conventionOfSchema(url);
-    const kind = CONVENTION_KINDS.find((k) => k.kind === known?.convention.kind)?.title.replace(/s$/, '');
-    return { title: known?.convention.title ?? info(url)?.title ?? url, version: known?.version, kind: kind ?? 'Convention', authored: known?.convention.authored ?? false };
+    const src = info(url);
+    const kind = CONVENTION_KINDS.find((k) => k.kind === (known?.convention.kind ?? src?.kind))?.title.replace(/s$/, '');
+    const version = known?.version ?? (src?.version ? `v${src.version.replace(/^v/, '')}` : undefined);
+    return { title: known?.convention.title ?? src?.title ?? url, version, kind: kind ?? 'Convention', authored: known?.convention.authored ?? false };
 }
 
 function toggle(url: string) {

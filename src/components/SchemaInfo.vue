@@ -87,7 +87,8 @@ const links = computed(() => {
         return out;
     }
     const specification = known.value?.convention.versions.find((v) => v.version === known.value?.version)?.specification
-        ?? known.value?.convention.specification ?? format.value?.specification;
+        ?? known.value?.convention.specification ?? format.value?.specification
+        ?? (props.info && 'specification' in props.info ? props.info.specification : undefined);
     if (isHttpUrl(specification)) out.push({ label: 'specification ↗', href: specification, title: 'Open the specification in a new tab' });
     const repo = repoUrl(props.source);
     if (isHttpUrl(repo) && repo !== specification) out.push({ label: 'site ↗', href: repo, title: 'Open the repository (README) in a new tab' });

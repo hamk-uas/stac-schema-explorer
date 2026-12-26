@@ -1,6 +1,7 @@
 ﻿import type { ValidateFunction } from 'ajv';
 
 import { CONVENTION_KINDS, conventionOfSchema, DATA_FORMATS, type DataFormat } from './conventions';
+import { describeUrl } from './extensions';
 import { fieldDoc } from './field-docs';
 import type { FieldSchemaRef } from './fields';
 import { EMBEDDED_CONTAINERS, type Json, type JsonObject, type Placement, type PlacementKind, type SourceInfo } from './model';
@@ -34,6 +35,8 @@ export interface EmbeddedSourceInfo extends SourceInfo {
     containers: Record<string, string | undefined>;
     /** Formats the schema applies to. */
     formats: string[];
+    /** Specification URL declared by the convention schema, when present. */
+    specification?: string;
 }
 
 export interface EmbeddedProbeResult {
@@ -258,14 +261,25 @@ export async function probeEmbedded(store: SchemaStore, conventionUrls: readonly
     const sources: EmbeddedSourceInfo[] = [];
     for (const url of conventionUrls) {
         const known = conventionOfSchema(url);
+        const parsed = describeUrl(url);
         try {
             await store.validator(url);
             const fields = nodeFields(store, url, true);
-            conventions.push({ url, formats: known?.convention.formats ?? DATA_FORMATS.map((f) => f.id) });
-            sources.push(describe(store, url, fields, known?.convention.kind ?? 'zarr-convention', known?.convention.formats ?? DATA_FORMATS.map((f) => f.id),
-                known ? known.convention.title : url, known?.version.replace(/^v/, '')));
+            const schemaDoc = store.getDocument(url) as { title?: unknown } | undefined;
+            const schemaTitle = typeof schemaDoc?.title === 'string' && schemaDoc.title.trim()
+                ? schemaDoc.title.trim().replace(/ Convention$/i, '')
+                : parsed.name;
+            const cmoSpec = conventionMetadata(store, url).map((c) => c.spec_url).find((s): s is string => typeof s === 'string');
+            const initialFormats = known?.convention.formats ?? DATA_FORMATS.map((f) => f.id);
+            conventions.push({ url, formats: initialFormats });
+            sources.push({
+                ...describe(store, url, fields, known?.convention.kind ?? 'zarr-convention', initialFormats,
+                    known ? known.convention.title : schemaTitle, (known?.version ?? parsed.version)?.replace(/^v/, '')),
+                specification: cmoSpec,
+            });
         } catch (error) {
-            sources.push({ key: url, url, title: known?.convention.title ?? url, prefixes: [], fields: [], unsampled: [], docs: {}, kind: known?.convention.kind ?? 'zarr-convention',
+            sources.push({ key: url, url, title: known?.convention.title ?? parsed.name, version: (known?.version ?? parsed.version)?.replace(/^v/, ''),
+                prefixes: [], fields: [], unsampled: [], docs: {}, kind: known?.convention.kind ?? 'zarr-convention',
                 containers: {}, formats: known?.convention.formats ?? [], error: error instanceof Error ? error.message : String(error) });
         }
     }
@@ -287,13 +301,27 @@ export async function probeEmbedded(store: SchemaStore, conventionUrls: readonly
         source.fields = source.fields.filter((name) => name !== 'zarr_conventions');
     }
 
-    const nodes: NodeTemplate[] = [];
+    const probedNodes: NodeTemplate[] = [];
     for (const format of formats) {
         for (const nodeType of format.nodeTypes) {
-            nodes.push(await probeNode(store, sampler, format, nodeType, formatFields.get(format.id)!, conventions.filter((c) => c.formats.includes(format.id)), sources));
+            probedNodes.push(await probeNode(store, sampler, format, nodeType, formatFields.get(format.id)!, conventions.filter((c) => c.formats.includes(format.id)), sources));
         }
     }
-    return { sources, nodes };
+    // Narrow unknown external convention schemas to the formats whose node types actually accept them.
+    for (const source of sources) {
+        if (source.kind === 'format' || conventionOfSchema(source.url) || source.error) continue;
+        const matched = formats.map((f) => f.id).filter((id) => probedNodes.some((n) => n.format === id && !n.notApplicable.includes(source.url)));
+        if (matched.length > 0) source.formats = matched;
+    }
+    const activeFormats = new Set([
+        ...formatIds,
+        ...sources.filter((s) => s.kind !== 'format').flatMap((s) => s.formats),
+    ]);
+    const nodes = probedNodes.filter((n) => activeFormats.has(n.format));
+    return {
+        sources: sources.filter((s) => s.kind !== 'format' || activeFormats.has(s.formats[0]!)),
+        nodes,
+    };
 }
 
 function describe(store: SchemaStore, url: string, fields: NodeField[], kind: EmbeddedSourceInfo['kind'], formats: string[], title: string, version?: string): EmbeddedSourceInfo {
@@ -365,9 +393,10 @@ async function probeNode(store: SchemaStore, sampler: Sampler, format: DataForma
         const withCompanions = (start: JsonObject, field: NodeField, value: Json, before: number): { added: [NodeField, Json][]; topOverrides: [NodeField, Json][] } | undefined => {
             const added: [NodeField, Json][] = [[field, value]];
             const topOverrides: [NodeField, Json][] = [];
+            const improved = (count: number) => (before === 0 ? count === 0 : count < before);
             let trial = set(start, field, value);
-            for (let depth = 0; depth < 4; depth++) {
-                if (failures(trial) <= before) return { added, topOverrides };
+            for (let depth = 0; depth < fields.length + 2; depth++) {
+                if (improved(failures(trial))) return { added, topOverrides };
                 const errors = validate.errors ?? [];
                 const missing = errors.filter((e) => e.keyword === 'required' && e.instancePath === location(field))
                     .map((e) => fields.find((f) => f.name === (e.params as { missingProperty?: string }).missingProperty && f.container === field.container))
@@ -390,7 +419,7 @@ async function probeNode(store: SchemaStore, sampler: Sampler, format: DataForma
                 trial = set(trial, topField, topCandidate);
                 topOverrides.push([topField, topCandidate]);
             }
-            return failures(trial) <= before ? { added, topOverrides } : undefined;
+            return improved(failures(trial)) ? { added, topOverrides } : undefined;
         };
         for (const field of fields) {
             if (values.has(field)) continue;

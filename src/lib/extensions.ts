@@ -155,7 +155,7 @@ export function describeUrl(url: string): { name: string; version?: string; know
         const hit = known.versions.find((v) => v.url === normalized);
         if (hit) return { name: known.title, version: hit.version === 'dev' ? undefined : hit.version, known: true };
     }
-    const match = /\/([a-z0-9_-]+)\/v?(\d+\.\d+\.\d+[^/]*)\/[^/]*$/i.exec(normalized);
+    const match = /\/([a-z0-9_-]+)\/(?:refs\/tags\/)?v?(\d+\.\d+(?:\.\d+)?[^/]*)\/[^/]*$/i.exec(normalized);
     if (match) return { name: match[1], version: match[2], known: false };
     let parsed: URL;
     try {
